@@ -3,18 +3,20 @@
  * داده نمونه کاربر و صفحه پرسنل از ماژول‌های مستقل تأمین می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.22.0";
-import { demoStaffProfile } from "../data/demo-staff-profile.js?v=1.22.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.22.0";
-import { createStaffProfilePage } from "../pages/staff-profile/staff-profile.js?v=1.22.0";
-import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.22.0";
-import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.22.0";
-import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.22.0";
-import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.22.0";
+import { demoUser } from "../data/demo-user.js?v=1.23.0";
+import { demoStaffProfile } from "../data/demo-staff-profile.js?v=1.23.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.23.0";
+import { createStaffProfilePage } from "../pages/staff-profile/staff-profile.js?v=1.23.0";
+import { demoClothingItems, clothingSizeOptions } from "../data/demo-clothing-sizes.js?v=1.23.0";
+import { createClothingSizesPage } from "../pages/clothing-sizes/clothing-sizes.js?v=1.23.0";
+import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.23.0";
+import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.23.0";
+import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.23.0";
+import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.23.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
-const PREVIEW_ACTIVE_DESTINATION = "staff-profile";
+const INITIAL_PREVIEW_DESTINATION = "staff-profile";
 
 function initializeApplication() {
   const appRoot = document.getElementById(APP_ROOT_ID);
@@ -26,31 +28,64 @@ function initializeApplication() {
   }
 
   const shellPreview = appRoot.querySelector(SHELL_PREVIEW_SELECTOR);
+  const previewButtons = Array.from(
+    appRoot.querySelectorAll("[data-preview-destination]")
+  );
 
-  if (!shellPreview) {
-    throw new Error("محل پیش‌نمایش قالب مشترک در صفحه پیدا نشد.");
+  if (!shellPreview || previewButtons.length !== 2) {
+    throw new Error("قالب یا کنترل جابه‌جایی صفحات پیش‌نمایش پیدا نشد.");
   }
 
   initializePasswordVisibility(document);
   initializeDemoCredentialsValidation(document);
   initializeEmptyFieldValidation(document);
 
-  const staffProfilePage = createStaffProfilePage({
-    documentRef: document,
-    displayName: demoUser.displayName,
-    profile: demoStaffProfile
-  });
-
-  shellPreview.replaceChildren(
-    createAppShell({
+  const previewPages = {
+    "staff-profile": createStaffProfilePage({
       documentRef: document,
       displayName: demoUser.displayName,
-      pageContent: staffProfilePage,
-      activeDestination: PREVIEW_ACTIVE_DESTINATION
+      profile: demoStaffProfile
+    }),
+    clothing: createClothingSizesPage({
+      documentRef: document,
+      items: demoClothingItems,
+      sizes: clothingSizeOptions
     })
-  );
-  shellPreview.dataset.appShellInitialized = "true";
+  };
 
+  function renderPreview(destination) {
+    const pageContent = previewPages[destination];
+
+    if (!pageContent) {
+      throw new TypeError("صفحه انتخاب‌شده برای پیش‌نمایش معتبر نیست.");
+    }
+
+    shellPreview.replaceChildren(
+      createAppShell({
+        documentRef: document,
+        displayName: demoUser.displayName,
+        pageContent,
+        activeDestination: destination
+      })
+    );
+    shellPreview.dataset.appShellInitialized = "true";
+    shellPreview.dataset.previewDestination = destination;
+
+    previewButtons.forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.previewDestination === destination)
+      );
+    });
+  }
+
+  previewButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      renderPreview(button.dataset.previewDestination);
+    });
+  });
+
+  renderPreview(INITIAL_PREVIEW_DESTINATION);
   initializeSuccessfulLogin(document);
 
   appRoot.dataset.appInitialized = "true";

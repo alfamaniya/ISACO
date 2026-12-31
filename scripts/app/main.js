@@ -3,8 +3,8 @@
  * داده نمونه کاربر را به قالب مشترک می‌دهد تا در هدر مرکزی نمایش داده شود.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.7.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.7.0";
+import { demoUser } from "../data/demo-user.js?v=1.8.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.8.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";

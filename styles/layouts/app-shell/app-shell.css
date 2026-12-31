@@ -76,6 +76,23 @@
   place-items: center;
 }
 
+.app-shell__header-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
+.app-shell__header-icon svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
 .app-shell__user-name {
   display: block;
   max-width: 100%;
@@ -145,6 +162,12 @@
   .app-shell__header-grid {
     grid-template-columns: minmax(2.5rem, 1fr) minmax(0, 2fr) minmax(2.5rem, 1fr);
     gap: 0.35rem;
+  }
+
+  .app-shell__header-icon {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.7rem;
   }
 
   .app-shell__user-name {

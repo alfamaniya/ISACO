@@ -113,10 +113,92 @@ test("کارت اطلاعات بانکی با چهار فیلد و مقادیر 
   await expect(banking.locator('[data-sensitive-field="true"]')).toHaveCount(2);
   await expect(banking.locator("dd").nth(1)).toHaveText("••••••••••••۹۰۱۲");
   await expect(banking.locator("dd").nth(2)).toHaveText(
-    "IR•• •••• •••• •••• •••• •••• ••00"
+    "IR•• •••• •••• •••• •••• ••00"
   );
 
   expect(errors, "خطای JavaScript نباید هنگام نمایش اطلاعات بانکی رخ دهد.")
+    .toEqual([]);
+});
+
+test("خلاصه حقوق و مزایا با دوره و جمع مبالغ نمونه نمایش داده می‌شود", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const compensation = page.locator('[data-profile-section="compensation"]');
+  await expect(compensation).toBeVisible();
+  await expect(compensation.getByRole("heading", { name: "حقوق و مزایا" }))
+    .toBeVisible();
+  await expect(compensation.locator(".staff-profile__compensation-notice"))
+    .toContainText("کاملاً ساختگی");
+
+  const summary = compensation.locator(".staff-profile__compensation-summary");
+  await expect(summary.locator(".staff-profile__field-label")).toHaveText([
+    "دوره پرداخت",
+    "جمع پرداختی‌ها",
+    "جمع کسورات",
+    "خالص پرداختی"
+  ]);
+  await expect(summary.locator(".staff-profile__field-value")).toHaveText([
+    "آذر ۱۴۰۵",
+    "۳۵٬۶۵۰٬۰۰۰ تومان",
+    "۵٬۰۵۰٬۰۰۰ تومان",
+    "۳۰٬۶۰۰٬۰۰۰ تومان"
+  ]);
+
+  const details = compensation.locator(".staff-profile__compensation-details");
+  const toggle = compensation.getByRole("button", {
+    name: "مشاهده جزئیات حقوق"
+  });
+  await expect(details).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(details).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  expect(errors, "خطای JavaScript نباید هنگام نمایش خلاصه حقوق رخ دهد.")
+    .toEqual([]);
+});
+
+test("تفکیک پرداختی‌ها و کسورات با تغییر دوره حقوق به‌روز می‌شود", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const compensation = page.locator('[data-profile-section="compensation"]');
+  await compensation.getByRole("button", { name: "مشاهده جزئیات حقوق" }).click();
+
+  const details = compensation.locator(".staff-profile__compensation-details");
+  const periodSelect = details.locator("#staff-profile-compensation-period");
+  const tables = details.locator(".staff-profile__amount-table");
+
+  await expect(periodSelect).toHaveValue("1405-09");
+  await expect(details.locator(".staff-profile__payment-date"))
+    .toHaveText("تاریخ پرداخت نمونه: ۱۴۰۵/۰۹/۳۰");
+  await expect(tables).toHaveCount(2);
+  await expect(tables.nth(0).locator("tbody tr")).toHaveCount(5);
+  await expect(tables.nth(1).locator("tbody tr")).toHaveCount(4);
+  await expect(tables.nth(0).locator("tfoot td")).toHaveText("۳۵٬۶۵۰٬۰۰۰");
+  await expect(tables.nth(1).locator("tfoot td")).toHaveText("۵٬۰۵۰٬۰۰۰");
+
+  await periodSelect.selectOption("1405-08");
+  await expect(details.locator(".staff-profile__payment-date"))
+    .toHaveText("تاریخ پرداخت نمونه: ۱۴۰۵/۰۸/۳۰");
+  await expect(tables.nth(0).locator("tfoot td")).toHaveText("۳۴٬۶۰۰٬۰۰۰");
+  await expect(tables.nth(1).locator("tfoot td")).toHaveText("۴٬۸۹۰٬۰۰۰");
+  await expect(
+    compensation.locator(".staff-profile__compensation-summary .staff-profile__field-value").nth(3)
+  ).toHaveText("۲۹٬۷۱۰٬۰۰۰ تومان");
+
+  expect(errors, "خطای JavaScript نباید هنگام تغییر دوره حقوق رخ دهد.")
     .toEqual([]);
 });
 

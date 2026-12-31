@@ -87,7 +87,7 @@ test("صفحه هفتگی ناهار و شام در موبایل بدون پیم
   expect(errors, "خطای JavaScript در چیدمان موبایل نباید رخ دهد.").toEqual([]);
 });
 
-test("هر روز چهار ردیف غذا با ترتیب اصلی، نانی، رژیمی و شام نمایش می‌دهد", async ({ page }) => {
+test("هر روز چهار ردیف غذا دارد و شام فقط برای روزهای واجد شرایط فعال است", async ({ page }) => {
   const errors = collectPageErrors(page);
   await openLunchPreview(page);
 
@@ -117,11 +117,13 @@ test("هر روز چهار ردیف غذا با ترتیب اصلی، نانی،
 
   await expect(days.locator('[data-meal-select][data-meal-category="lunch"]')).toHaveCount(21);
   await expect(days.locator('[data-meal-select][data-meal-category="dinner"]')).toHaveCount(7);
-  expect(
-    await days.locator('[data-meal-select][data-meal-category="dinner"]').evaluateAll(
-      (inputs) => inputs.every((input) => input.disabled)
-    )
-  ).toBe(true);
+
+  const saturdayDinner = days.first().locator('[data-meal-select][data-meal-key="dinner"]');
+  const sundayDinner = days.nth(1).locator('[data-meal-select][data-meal-key="dinner"]');
+  await expect(saturdayDinner).toBeEnabled();
+  await expect(sundayDinner).toBeDisabled();
+  await expect(saturdayDinner).not.toBeChecked();
+  await expect(sundayDinner).not.toBeChecked();
 
   expect(errors, "خطای JavaScript در ساخت ردیف‌های غذا نباید رخ دهد.").toEqual([]);
 });
@@ -179,4 +181,90 @@ test("انتخاب ناهار در یک روز روی انتخاب روزهای 
   await expect(sunday).toHaveAttribute("data-selected-lunch", "bread");
 
   expect(errors, "خطای JavaScript در استقلال انتخاب روزها نباید رخ دهد.").toEqual([]);
+});
+
+test("انتخاب شام مستقل از ناهار و از شام روزهای دیگر است", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const saturday = page.locator('[data-menu-day="2026-12-26"]');
+  const monday = page.locator('[data-menu-day="2026-12-28"]');
+  const saturdayMain = saturday.locator('[data-meal-select][data-meal-key="main"]');
+  const saturdayDinner = saturday.locator('[data-meal-select][data-meal-key="dinner"]');
+  const mondayDinner = monday.locator('[data-meal-select][data-meal-key="dinner"]');
+
+  await saturdayMain.check();
+  await saturdayDinner.check();
+  await mondayDinner.check();
+
+  await expect(saturdayMain).toBeChecked();
+  await expect(saturdayDinner).toBeChecked();
+  await expect(mondayDinner).toBeChecked();
+  await expect(saturday).toHaveAttribute("data-selected-lunch", "main");
+  await expect(saturday).toHaveAttribute("data-selected-dinner", "true");
+  await expect(monday).toHaveAttribute("data-selected-dinner", "true");
+
+  await saturdayDinner.uncheck();
+  await expect(saturdayDinner).not.toBeChecked();
+  await expect(mondayDinner).toBeChecked();
+  await expect(saturdayMain).toBeChecked();
+
+  expect(errors, "خطای JavaScript در انتخاب مستقل شام نباید رخ دهد.").toEqual([]);
+});
+
+test("شام در روز فاقد شرایط شیفت نمونه غیرفعال می‌ماند", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const eligibleDay = page.locator('[data-menu-day="2026-12-26"]');
+  const ineligibleDay = page.locator('[data-menu-day="2026-12-27"]');
+  const eligibleDinner = eligibleDay.locator('[data-meal-select][data-meal-key="dinner"]');
+  const ineligibleDinner = ineligibleDay.locator('[data-meal-select][data-meal-key="dinner"]');
+
+  await expect(eligibleDay).toHaveAttribute("data-dinner-eligible", "true");
+  await expect(ineligibleDay).toHaveAttribute("data-dinner-eligible", "false");
+  await expect(eligibleDinner).toBeEnabled();
+  await expect(ineligibleDinner).toBeDisabled();
+  await expect(ineligibleDinner).not.toBeChecked();
+  await expect(ineligibleDay.locator(".staff-lunch__meal-hint")).toContainText(
+    "امکان انتخاب شام"
+  );
+
+  expect(errors, "خطای JavaScript در بررسی وضعیت ساختگی شیفت نباید رخ دهد.").toEqual([]);
+});
+
+test("جابه‌جایی هفته‌ها هفت روز را نشان می‌دهد و انتخاب‌های قبلی را حفظ می‌کند", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const days = lunch.locator("[data-menu-day]");
+  const previous = lunch.getByRole("button", { name: "نمایش هفته قبل" });
+  const next = lunch.getByRole("button", { name: "نمایش هفته بعد" });
+
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toHaveAttribute("data-menu-date", "2026-12-26");
+  const saturdayDinner = lunch.locator(
+    '[data-menu-day="2026-12-26"] [data-meal-select][data-meal-key="dinner"]'
+  );
+  await saturdayDinner.check();
+
+  await previous.click();
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toHaveAttribute("data-menu-date", "2026-12-19");
+  await expect(previous).toBeDisabled();
+
+  await next.click();
+  await expect(days.first()).toHaveAttribute("data-menu-date", "2026-12-26");
+  await expect(
+    lunch.locator('[data-menu-day="2026-12-26"] [data-meal-select][data-meal-key="dinner"]')
+  ).toBeChecked();
+
+  await next.click();
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toHaveAttribute("data-menu-date", "2027-01-02");
+  await expect(days.last()).toHaveAttribute("data-menu-date", "2027-01-08");
+  await expect(next).toBeDisabled();
+
+  expect(errors, "خطای JavaScript در جابه‌جایی بازه‌های منو نباید رخ دهد.").toEqual([]);
 });

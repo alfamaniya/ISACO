@@ -128,5 +128,49 @@ export const demoStaffProfile = Object.freeze({
         ])
       })
     ])
-  })
+  }),
+  personnelOrders: Object.freeze([
+    Object.freeze({
+      id: "order-1405-09",
+      number: "IS-HR-1405-009 (نمونه)",
+      issueDate: "۱۴۰۵/۰۹/۱۵",
+      effectiveDate: "۱۴۰۵/۱۰/۰۱",
+      jobTitle: "کارشناس فناوری اطلاعات",
+      position: "کارشناس ارشد پشتیبانی سامانه‌ها",
+      organizationalUnit: "واحد فناوری اطلاعات",
+      workplace: "دفتر مرکزی",
+      jobGrade: "گروه ۱۲ · طبقه ۳ (نمونه)",
+      employmentType: "قراردادی (نمونه)",
+      status: "فعال (نمونه)",
+      summary: "به‌روزرسانی نمونه عنوان و طبقه شغلی."
+    }),
+    Object.freeze({
+      id: "order-1405-06",
+      number: "IS-HR-1405-006 (نمونه)",
+      issueDate: "۱۴۰۵/۰۶/۰۱",
+      effectiveDate: "۱۴۰۵/۰۶/۱۵",
+      jobTitle: "کارشناس فناوری اطلاعات",
+      position: "کارشناس پشتیبانی سامانه‌ها",
+      organizationalUnit: "واحد فناوری اطلاعات",
+      workplace: "دفتر مرکزی",
+      jobGrade: "گروه ۱۱ · طبقه ۲ (نمونه)",
+      employmentType: "قراردادی (نمونه)",
+      status: "جایگزین‌شده (نمونه)",
+      summary: "حکم قبلی نمونه پیش از به‌روزرسانی سمت."
+    }),
+    Object.freeze({
+      id: "order-1404-12",
+      number: "IS-HR-1404-012 (نمونه)",
+      issueDate: "۱۴۰۴/۱۲/۲۰",
+      effectiveDate: "۱۴۰۵/۰۱/۰۱",
+      jobTitle: "کارشناس فناوری اطلاعات",
+      position: "کارشناس پشتیبانی",
+      organizationalUnit: "واحد فناوری اطلاعات",
+      workplace: "دفتر مرکزی",
+      jobGrade: "گروه ۱۰ · طبقه ۱ (نمونه)",
+      employmentType: "قراردادی (نمونه)",
+      status: "بایگانی‌شده (نمونه)",
+      summary: "حکم قدیمی‌تر نمونه برای نمایش سابقه."
+    })
+  ])
 });

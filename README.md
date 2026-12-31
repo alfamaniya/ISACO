@@ -62,7 +62,7 @@
 
 نسخه منابع رابط کاربری **1.28.1** است. فراداده application-version، تمام ارجاع‌های CSS و JavaScript در index.html، importهای ماژولی scripts/app/main.js و نسخه package.json هماهنگ شده‌اند.
 
-[مشاهده پیش‌نمایش نسخه 1.28.1](https://alfamaniya.github.io/ISACO/?v=1.27.0)
+[مشاهده پیش‌نمایش نسخه 1.28.1](https://alfamaniya.github.io/ISACO/?v=1.28.1)
 
 انتشار GitHub Pages برای هر Commit باید جداگانه از روی اجرای workflow همان Commit بررسی شود. موفقیت آزمون Playwright به‌تنهایی تأیید انتشار محسوب نمی‌شود.
 

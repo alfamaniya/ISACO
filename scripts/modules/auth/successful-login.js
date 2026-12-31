@@ -7,6 +7,8 @@
 const LOGIN_FORM_SELECTOR = ".login-preview__form";
 const LOGIN_PREVIEW_SELECTOR = ".login-preview";
 const APP_SHELL_PREVIEW_SELECTOR = ".app-shell-preview";
+const PASSWORD_INPUT_ID = "login-password";
+const SHELL_TITLE_ID = "app-shell-preview-title";
 const CREDENTIALS_CHECKED_EVENT = "isaco:demo-credentials-checked";
 
 export function initializeSuccessfulLogin(documentRef = document) {
@@ -18,8 +20,17 @@ export function initializeSuccessfulLogin(documentRef = document) {
   const shellMount = appShellPreview?.querySelector(
     "[data-app-shell-preview]"
   );
+  const passwordInput = documentRef.getElementById(PASSWORD_INPUT_ID);
+  const shellTitle = documentRef.getElementById(SHELL_TITLE_ID);
 
-  if (!form || !loginPreview || !appShellPreview || !shellMount) {
+  if (
+    !form ||
+    !loginPreview ||
+    !appShellPreview ||
+    !shellMount ||
+    !passwordInput ||
+    !shellTitle
+  ) {
     throw new Error(
       "اجزای لازم برای اتصال ورود موفق به قالب داخلی پیدا نشدند."
     );
@@ -37,8 +48,13 @@ export function initializeSuccessfulLogin(documentRef = document) {
     }
 
     hasEnteredShell = true;
+    passwordInput.value = "";
     loginPreview.hidden = true;
     appShellPreview.hidden = false;
+
+    // پس از تغییر بخش قابل مشاهده، تمرکز صفحه به عنوان محتوای داخلی منتقل می‌شود.
+    shellTitle.setAttribute("tabindex", "-1");
+    shellTitle.focus();
   }
 
   form.addEventListener(

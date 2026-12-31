@@ -77,6 +77,23 @@
   text-wrap: balance;
 }
 
+.app-shell__user-account {
+  display: grid;
+  justify-items: center;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.app-shell__user-personnel-number {
+  max-width: 100%;
+  color: var(--color-text-secondary);
+  font-size: clamp(0.62rem, 1.4vw, 0.72rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .app-shell__content {
   position: relative;
   isolation: isolate;
@@ -330,6 +347,10 @@
 
   .app-shell__user-name {
     font-size: clamp(0.76rem, 3.2vw, 0.92rem);
+  }
+
+  .app-shell__user-personnel-number {
+    font-size: 0.64rem;
   }
 
   .app-shell__content {

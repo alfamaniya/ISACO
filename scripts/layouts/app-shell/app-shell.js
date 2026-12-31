@@ -274,6 +274,7 @@ function createPageContentArea(documentRef, pageContent) {
 export function createAppShell({
   documentRef = document,
   displayName,
+  personnelNumber,
   pageContent = null,
   activeDestination = null,
   availableDestinations = []
@@ -284,6 +285,10 @@ export function createAppShell({
 
   if (typeof displayName !== "string" || !displayName.trim()) {
     throw new TypeError("نام نمایشی کاربر باید به قالب مشترک داده شود.");
+  }
+
+  if (typeof personnelNumber !== "string" || !personnelNumber.trim()) {
+    throw new TypeError("شماره پرسنلی کاربر باید به قالب مشترک داده شود.");
   }
 
   if (
@@ -340,7 +345,25 @@ export function createAppShell({
   );
   userName.setAttribute("data-shell-user-name", "true");
   userName.textContent = displayName.trim();
-  headerCenter.append(userName);
+
+  const userPersonnelNumber = createElement(
+    documentRef,
+    "span",
+    "app-shell__user-personnel-number"
+  );
+  userPersonnelNumber.setAttribute(
+    "data-shell-user-personnel-number",
+    "true"
+  );
+  userPersonnelNumber.textContent = `شماره پرسنلی: ${personnelNumber.trim()}`;
+
+  const userAccount = createElement(
+    documentRef,
+    "div",
+    "app-shell__user-account"
+  );
+  userAccount.append(userName, userPersonnelNumber);
+  headerCenter.append(userAccount);
 
   const headerEnd = createElement(
     documentRef,

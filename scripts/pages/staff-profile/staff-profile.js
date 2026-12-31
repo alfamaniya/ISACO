@@ -740,13 +740,8 @@ export function createStaffProfilePage({
     "staff-profile__fields"
   );
   summaryFields.setAttribute("role", "list");
-  summaryFields.setAttribute("aria-label", "اطلاعات خلاصه کارمند");
+  summaryFields.setAttribute("aria-label", "واحد و محل خدمت کارمند");
   summaryFields.append(
-    createSummaryField(
-      documentRef,
-      "شماره پرسنلی",
-      profile.personnelNumber.trim()
-    ),
     createSummaryField(
       documentRef,
       "واحد سازمانی",

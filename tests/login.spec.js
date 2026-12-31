@@ -38,6 +38,8 @@ async function expectSuccessfulLogin(page) {
   await expect(page.locator("[data-shell-user-name]")).toHaveText(
     "علیرضا ممقانیان"
   );
+  await expect(page.locator("[data-shell-user-personnel-number]"))
+    .toHaveText("شماره پرسنلی: IS-2048");
   await expect(page.locator(".staff-profile__header")).toHaveCount(0);
   await expect(page.locator(".staff-profile__demo-notice")).toHaveCount(0);
   await expect(page.locator(".app-shell-preview > .status-message"))
@@ -508,6 +510,7 @@ test("ممیزی واکنش‌گرایی پروفایل در موبایل بدو
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
+      profileColumns: gridColumnCount(".staff-profile"),
       orderColumns: gridColumnCount(".staff-profile__order-fields"),
       detailColumns: gridColumnCount(
         '[data-profile-section="identity"] .staff-profile__details'
@@ -519,12 +522,54 @@ test("ممیزی واکنش‌گرایی پروفایل در موبایل بدو
   });
 
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.profileColumns).toBe(1);
   expect(layout.orderColumns).toBe(1);
-  expect(layout.detailColumns).toBe(1);
-  expect(layout.compensationColumns).toBe(1);
+  expect(layout.detailColumns).toBe(2);
+  expect(layout.compensationColumns).toBe(2);
   expect(errors, "خطای JavaScript نباید در چیدمان موبایل رخ دهد.").toEqual([]);
 });
 
+test("خلاصه پرسنل در دسکتاپ فشرده است و گروه‌ها در دو ستون قرار می‌گیرند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const profile = page.locator(".staff-profile");
+  const layout = await profile.evaluate((element) => {
+    const summary = element.querySelector(".staff-profile__summary");
+    const fields = element.querySelector(".staff-profile__fields");
+    const columns = (target) =>
+      getComputedStyle(target).gridTemplateColumns
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+
+    return {
+      profileColumns: columns(element),
+      summaryColumns: columns(summary),
+      summaryFieldCount: fields.querySelectorAll(".staff-profile__field").length
+    };
+  });
+
+  expect(layout.profileColumns).toBe(2);
+  expect(layout.summaryColumns).toBe(3);
+  expect(layout.summaryFieldCount).toBe(2);
+  await expect(
+    profile.locator('[data-profile-section="identity"]')
+  ).toBeVisible();
+  await expect(
+    profile.locator('[data-profile-section="compensation"]')
+  ).toBeVisible();
+  await expect(profile.locator('[data-profile-section="orders"]'))
+    .toBeVisible();
+
+  expect(errors, "خطای JavaScript نباید در چیدمان فشرده پروفایل رخ دهد.")
+    .toEqual([]);
+});
 
 test("صفحه سایز البسه ۱۳ قلم مستقل و ۹ گزینه از S تا 6XL دارد", async ({ page }) => {
   const errors = collectJavaScriptErrors(page);

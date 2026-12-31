@@ -46,8 +46,7 @@
 .app-shell {
   display: grid;
   min-height: 29rem;
-  grid-template-rows: auto minmax(15rem, 1fr) auto;
-  overflow: hidden;
+  grid-template-rows: auto auto minmax(15rem, 1fr);
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   background: var(--color-surface);
@@ -147,13 +146,18 @@
 }
 
 .app-shell__bottom-nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
   display: grid;
   width: 100%;
   min-width: 0;
   min-height: 5.25rem;
   align-items: center;
   padding: 0.4rem 0.5rem;
-  border-block-start: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--color-divider);
+  border-start-start-radius: 1rem;
+  border-start-end-radius: 1rem;
   background: var(--color-surface);
 }
 
@@ -231,7 +235,7 @@
 }
 
 .app-shell__bottom-nav[data-shell-bottom-nav] {
-  border-block-start-color: var(--color-divider);
+  border-block-end-color: var(--color-divider);
 }
 
 @media (max-width: 600px) {
@@ -242,6 +246,11 @@
   .app-shell {
     min-height: 25rem;
     border-radius: 0.8rem;
+  }
+
+  .app-shell__bottom-nav {
+    border-start-start-radius: 0.8rem;
+    border-start-end-radius: 0.8rem;
   }
 
   .app-shell__header {

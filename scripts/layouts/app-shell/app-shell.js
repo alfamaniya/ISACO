@@ -1,11 +1,20 @@
 /**
  * قالب مستقل صفحات داخلی سامانه ISACO
  *
- * ساختار مشترک و نمایش داده کاربر را مدیریت می‌کند.
- * نمادهای دو طرف هدر در این مرحله صرفاً تزئینی و غیرتعاملی هستند.
+ * ساختار مشترک، نمایش داده کاربر و نوار پنج‌گزینه‌ای را مدیریت می‌کند.
+ * نمادهای هدر تزئینی و گزینه‌های نوار پایین تا زمان پیاده‌سازی ناوبری
+ * صرفاً نمایشی هستند.
  */
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+const NAVIGATION_ITEMS = [
+  { id: "clothing", label: "سایز البسه", icon: "shirt" },
+  { id: "meals", label: "ناهار و شام", icon: "meal" },
+  { id: "staff-profile", label: "مشخصات پرسنل", icon: "profile" },
+  { id: "cooperative", label: "تعاونی مصرف", icon: "basket" },
+  { id: "time-records", label: "ضبط اوقات", icon: "clock" }
+];
 
 function createElement(documentRef, tagName, className) {
   const element = documentRef.createElement(tagName);
@@ -13,6 +22,16 @@ function createElement(documentRef, tagName, className) {
   if (className) {
     element.className = className;
   }
+
+  return element;
+}
+
+function createSvgElement(documentRef, tagName, attributes = {}) {
+  const element = documentRef.createElementNS(SVG_NAMESPACE, tagName);
+
+  Object.entries(attributes).forEach(([name, value]) => {
+    element.setAttribute(name, value);
+  });
 
   return element;
 }
@@ -26,45 +45,150 @@ function createDecorativeIcon(documentRef, shape, slotName) {
   wrapper.setAttribute("data-shell-icon", slotName);
   wrapper.setAttribute("aria-hidden", "true");
 
-  const icon = documentRef.createElementNS(SVG_NAMESPACE, "svg");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("fill", "none");
-  icon.setAttribute("stroke", "currentColor");
-  icon.setAttribute("stroke-width", "1.8");
-  icon.setAttribute("stroke-linecap", "round");
-  icon.setAttribute("stroke-linejoin", "round");
-  icon.setAttribute("focusable", "false");
-  icon.setAttribute("aria-hidden", "true");
+  const icon = createSvgElement(documentRef, "svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.8",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    focusable: "false",
+    "aria-hidden": "true"
+  });
 
   if (shape === "sparkle") {
-    const path = documentRef.createElementNS(SVG_NAMESPACE, "path");
-    path.setAttribute(
-      "d",
-      "M12 3.5 14.1 9.9 20.5 12l-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1L12 3.5Z"
+    icon.append(
+      createSvgElement(documentRef, "path", {
+        d: "M12 3.5 14.1 9.9 20.5 12l-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1L12 3.5Z"
+      })
     );
-    icon.append(path);
   } else {
-    const outerCircle = documentRef.createElementNS(
-      SVG_NAMESPACE,
-      "circle"
+    icon.append(
+      createSvgElement(documentRef, "circle", {
+        cx: "12",
+        cy: "12",
+        r: "8"
+      }),
+      createSvgElement(documentRef, "circle", {
+        cx: "12",
+        cy: "12",
+        r: "2"
+      })
     );
-    outerCircle.setAttribute("cx", "12");
-    outerCircle.setAttribute("cy", "12");
-    outerCircle.setAttribute("r", "8");
-
-    const innerCircle = documentRef.createElementNS(
-      SVG_NAMESPACE,
-      "circle"
-    );
-    innerCircle.setAttribute("cx", "12");
-    innerCircle.setAttribute("cy", "12");
-    innerCircle.setAttribute("r", "2");
-
-    icon.append(outerCircle, innerCircle);
   }
 
   wrapper.append(icon);
   return wrapper;
+}
+
+function createNavigationIcon(documentRef, iconName) {
+  const icon = createSvgElement(documentRef, "svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.8",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    focusable: "false",
+    "aria-hidden": "true"
+  });
+
+  const iconPaths = {
+    shirt: [
+      "M8 4 4.2 5.8 2.5 10.5l4.1 1.6V21h10.8v-8.9l4.1-1.6-1.7-4.7L16 4c-.7 1.4-2 2.1-4 2.1S8.7 5.4 8 4Z"
+    ],
+    meal: [
+      "M4 12h16l-1.5 7h-13L4 12Z",
+      "M8 9c-1.5-1.5 1.5-2.5 0-4",
+      "M12 9c-1.5-1.5 1.5-2.5 0-4",
+      "M16 9c-1.5-1.5 1.5-2.5 0-4"
+    ],
+    cooperative: [
+      "M4 10h16l-1.4 10H5.4L4 10Z",
+      "M8 10l2-5h4l2 5",
+      "M8 14v3",
+      "M12 14v3",
+      "M16 14v3"
+    ],
+    clock: [
+      "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+      "M12 7v5l3.5 2"
+    ]
+  };
+
+  if (iconName === "profile") {
+    icon.append(
+      createSvgElement(documentRef, "circle", {
+        cx: "12",
+        cy: "8",
+        r: "3.2"
+      }),
+      createSvgElement(documentRef, "path", {
+        d: "M5 20c.8-3.1 3.3-4.8 7-4.8s6.2 1.7 7 4.8"
+      })
+    );
+    return icon;
+  }
+
+  iconPaths[iconName].forEach((pathData) => {
+    icon.append(
+      createSvgElement(documentRef, "path", { d: pathData })
+    );
+  });
+
+  return icon;
+}
+
+function createBottomNavigation(documentRef) {
+  const navigation = createElement(
+    documentRef,
+    "nav",
+    "app-shell__bottom-nav"
+  );
+  navigation.setAttribute(
+    "aria-label",
+    "ناوبری پنج‌گزینه‌ای صفحات داخلی"
+  );
+  navigation.setAttribute("data-shell-bottom-nav", "true");
+
+  const list = createElement(
+    documentRef,
+    "ul",
+    "app-shell__nav-list"
+  );
+  list.setAttribute("data-shell-navigation-list", "true");
+
+  NAVIGATION_ITEMS.forEach((item) => {
+    const navigationItem = createElement(
+      documentRef,
+      "li",
+      item.id === "staff-profile"
+        ? "app-shell__nav-item app-shell__nav-item--profile"
+        : "app-shell__nav-item"
+    );
+    navigationItem.setAttribute("data-shell-destination", item.id);
+
+    const iconWrapper = createElement(
+      documentRef,
+      "span",
+      "app-shell__nav-icon"
+    );
+    iconWrapper.setAttribute("aria-hidden", "true");
+    iconWrapper.append(createNavigationIcon(documentRef, item.icon));
+
+    const label = createElement(
+      documentRef,
+      "span",
+      "app-shell__nav-label"
+    );
+    label.textContent = item.label;
+
+    navigationItem.append(iconWrapper, label);
+    list.append(navigationItem);
+  });
+
+  navigation.append(list);
+  return navigation;
 }
 
 export function createAppShell({
@@ -147,21 +271,7 @@ export function createAppShell({
   contentPlaceholder.textContent = "محل نمایش محتوای صفحات داخلی";
   content.append(contentPlaceholder);
 
-  const bottomNavigation = createElement(
-    documentRef,
-    "nav",
-    "app-shell__bottom-nav"
-  );
-  bottomNavigation.setAttribute("aria-label", "ناحیه ناوبری صفحات داخلی");
-  bottomNavigation.setAttribute("data-shell-bottom-nav", "true");
-
-  const navigationPlaceholder = createElement(
-    documentRef,
-    "span",
-    "app-shell__nav-placeholder"
-  );
-  navigationPlaceholder.textContent = "جایگاه نوار ناوبری مشترک";
-  bottomNavigation.append(navigationPlaceholder);
+  const bottomNavigation = createBottomNavigation(documentRef);
 
   shell.append(header, content, bottomNavigation);
 

@@ -12,11 +12,12 @@
 
 - ساختار اولیه مخزن، فایل ورودی HTML، نقطه ورود JavaScript و استایل پایه آماده شده‌اند.
 - فایل مرکزی توکن‌های رنگ، استایل دکمه‌ها، فیلدهای فرم، کارت و پنل و پیام‌های وضعیت ساخته شده‌اند.
-- وظایف R2.1 تا R2.7 در مرحله نظام رنگ و اجزای پایه اجرا شده‌اند.
+- وظایف R2.1 تا R2.8 در مرحله نظام رنگ و اجزای پایه اجرا شده‌اند.
+- ممیزی رنگ R2.8 انجام شد: هیچ مقدار رنگ هاردکدی خارج از فایل مرکزی styles/tokens/colors.css پیدا نشد. جزئیات در بخش گزارش R2.8 نقشه‌راه ثبت شده است.
 - صفحه اصلی پیش‌نمایش طراحی صفحه ورود سامانه است؛ صفحه نمایش جداگانه نمونه اجزا در مسیر اصلی وجود ندارد.
 - الگوی پیام وضعیت چهار حالت موفقیت، هشدار، خطا و اطلاع‌رسانی را با نشانگر بصری مستقل فراهم می‌کند. در صفحه ورود فعلی از حالت اطلاع‌رسانی برای توضیح وضعیت پیش‌نمایش استفاده شده است.
 - فرم ورود هنوز منطق اجرایی ندارد: اعتبارسنجی، نمایش/مخفی‌سازی رمز، پیام‌های پویای ورود و ورود موفق در وظایف اختصاصی صفحه ورود پیاده‌سازی می‌شوند. دکمه ورود و کنترل نمایش رمز تا آن زمان غیرفعال‌اند.
-- نسخه منابع رابط کاربری 1.5.0 است و ارجاع‌های CSS و JavaScript در فایل ورودی با همین نسخه هماهنگ هستند.
+- نسخه منابع رابط کاربری 1.5.0 است. چون در ممیزی رنگ نیازی به تغییر CSS یا JavaScript نبود، نسخه منابع افزایش داده نشد.
 - آزمون واقعی مرورگر و تأیید انتشار GitHub Pages هنوز انجام نشده است؛ R1.6 در نقشه راه مسدود باقی می‌ماند.
 
 ## پیش‌نمایش یکپارچه
@@ -50,7 +51,7 @@
 | سند | توضیحات |
 |---|---|
 | [قوانین پروژه](docs/قوانین.md) | معماری، محدوده نسخه نمایشی، نظام رنگ، نسخه‌گذاری و پیش‌نمایش مرحله‌ای |
-| [نقشه راه پیاده‌سازی](docs/implementation-roadmap.md) | مراحل و وظایف خردشده توسعه |
+| [نقشه راه پیاده‌سازی](docs/implementation-roadmap.md) | مراحل و وظایف خردشده توسعه و گزارش ممیزی رنگ |
 | [نظام رنگ](docs/design-color-system.md) | پالت آبی نفتی، توکن‌ها و مدیریت متمرکز رنگ |
 | [صفحه ورود](docs/design-login.md) | اطلاعات ورود نمایشی، اجزای فرم و رفتارهای مورد انتظار |
 | [قالب مشترک پس از ورود](docs/design-app-shell.md) | هدر، نام کاربر، محتوای مرکزی و نوار پنج‌گزینه‌ای |
@@ -62,32 +63,20 @@
 
 ## ساختار فعلی مخزن
 
-```text
 ISACO/
-├── README.md
-├── index.html
-├── assets/
-│   ├── icons/
-│   └── images/
-├── styles/
-│   ├── tokens/colors.css
-│   ├── base/base.css
-│   ├── components/
-│   │   ├── buttons.css
-│   │   ├── cards.css
-│   │   ├── forms.css
-│   │   └── status-messages.css
-│   └── pages/component-preview/preview.css
-├── scripts/
-│   ├── app/main.js
-│   ├── core/
-│   ├── shared/
-│   ├── components/
-│   ├── layouts/app-shell/
-│   ├── data/
-│   └── modules/
-└── docs/
-```
+- README.md
+- index.html
+- assets/icons/ و assets/images/
+- styles/tokens/colors.css
+- styles/base/base.css
+- styles/components/buttons.css
+- styles/components/cards.css
+- styles/components/forms.css
+- styles/components/status-messages.css
+- styles/pages/component-preview/preview.css
+- scripts/app/main.js
+- scripts/core/، scripts/shared/، scripts/components/، scripts/layouts/، scripts/data/ و scripts/modules/
+- docs/
 
 - styles/tokens/: توکن‌های مرکزی طراحی؛ به‌ویژه رنگ‌ها.
 - styles/components/: استایل اجزای عمومی قابل استفاده مجدد.

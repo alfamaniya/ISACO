@@ -50,7 +50,8 @@
   text-align: center;
 }
 
-.staff-profile__summary {
+.staff-profile__summary,
+.staff-profile__section {
   display: grid;
   width: min(100%, 48rem);
   justify-items: center;
@@ -132,22 +133,69 @@
   overflow-wrap: anywhere;
 }
 
+.staff-profile__section {
+  gap: 0.75rem;
+}
+
+.staff-profile__section-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.staff-profile__details {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.staff-profile__detail {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.8rem 0.6rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.75rem;
+  background: var(--color-background);
+  text-align: center;
+}
+
+.staff-profile__detail .staff-profile__field-value {
+  margin: 0;
+}
+
+@media (max-width: 840px) {
+  .staff-profile__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 600px) {
   .staff-profile {
     gap: 0.85rem;
   }
 
-  .staff-profile__summary {
+  .staff-profile__summary,
+  .staff-profile__section {
     gap: 0.8rem;
     padding: 1rem;
   }
 
-  .staff-profile__fields {
+  .staff-profile__fields,
+  .staff-profile__details {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
   }
 
-  .staff-profile__field {
+  .staff-profile__field,
+  .staff-profile__detail {
     padding: 0.7rem 0.8rem;
   }
 }

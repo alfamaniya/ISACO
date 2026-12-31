@@ -3,8 +3,9 @@
  * داده نمونه کاربر و وضعیت انتخاب‌شده صرفاً برای پیش‌نمایش به قالب مشترک داده می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.11.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.11.0";
+import { demoUser } from "../data/demo-user.js?v=1.12.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.12.0";
+import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.12.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
@@ -24,6 +25,8 @@ function initializeApplication() {
   if (!shellPreview) {
     throw new Error("محل پیش‌نمایش قالب مشترک در صفحه پیدا نشد.");
   }
+
+  initializePasswordVisibility(document);
 
   shellPreview.replaceChildren(
     createAppShell({

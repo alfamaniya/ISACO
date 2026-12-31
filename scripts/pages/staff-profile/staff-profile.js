@@ -1,5 +1,5 @@
 /**
- * پوسته و خلاصه صفحه مشخصات پرسنل برای نسخه نمایشی ISACO
+ * صفحه مشخصات پرسنل برای نسخه نمایشی ISACO
  * تمام مقادیر با textContent وارد DOM می‌شوند؛ HTML خام از داده دریافت نمی‌شود.
  */
 
@@ -42,9 +42,77 @@ function createSummaryField(documentRef, label, value) {
   return field;
 }
 
+function validateFields(fields, sectionName) {
+  if (
+    !Array.isArray(fields) ||
+    fields.length === 0 ||
+    fields.some(
+      (field) =>
+        !field ||
+        typeof field.label !== "string" ||
+        !field.label.trim() ||
+        typeof field.value !== "string" ||
+        !field.value.trim()
+    )
+  ) {
+    throw new TypeError(`اطلاعات نمونه بخش ${sectionName} کامل و معتبر نیست.`);
+  }
+}
+
+function createInfoSection(documentRef, { id, title, fields }) {
+  const section = createElement(
+    documentRef,
+    "article",
+    "staff-profile__section"
+  );
+  const headingId = `staff-profile-${id}-title`;
+  section.setAttribute("aria-labelledby", headingId);
+  section.setAttribute("data-profile-section", id);
+
+  const heading = createElement(
+    documentRef,
+    "h3",
+    "staff-profile__section-title",
+    title
+  );
+  heading.id = headingId;
+
+  const details = createElement(
+    documentRef,
+    "dl",
+    "staff-profile__details"
+  );
+
+  for (const field of fields) {
+    const detail = createElement(
+      documentRef,
+      "div",
+      "staff-profile__detail"
+    );
+    const label = createElement(
+      documentRef,
+      "dt",
+      "staff-profile__field-label",
+      field.label.trim()
+    );
+    const value = createElement(
+      documentRef,
+      "dd",
+      "staff-profile__field-value",
+      field.value.trim()
+    );
+
+    detail.append(label, value);
+    details.append(detail);
+  }
+
+  section.append(heading, details);
+  return section;
+}
+
 /**
- * صفحه خلاصه مشخصات پرسنل را می‌سازد.
- * profile باید فقط شامل داده‌های ساختگی و غیرحساس نسخه نمایشی باشد.
+ * صفحه مشخصات پرسنل را با داده‌های ساختگی می‌سازد.
+ * اطلاعات بانکی و حقوقی در وظایف بعدی اضافه می‌شوند.
  */
 export function createStaffProfilePage({
   documentRef = document,
@@ -73,8 +141,12 @@ export function createStaffProfilePage({
         typeof profile[field] !== "string" || !profile[field].trim()
     )
   ) {
-    throw new TypeError("اطلاعات نمونه پروفایل کامل و معتبر نیست.");
+    throw new TypeError("اطلاعات نمونه خلاصه پروفایل کامل و معتبر نیست.");
   }
+
+  validateFields(profile.identity, "هویتی");
+  validateFields(profile.employment, "استخدامی و سازمانی");
+  validateFields(profile.contact, "تماس");
 
   const page = createElement(
     documentRef,
@@ -89,6 +161,13 @@ export function createStaffProfilePage({
     "header",
     "staff-profile__header"
   );
+  const title = createElement(
+    documentRef,
+    "h2",
+    "staff-profile__title",
+    "مشخصات پرسنل"
+  );
+  title.id = "staff-profile-title";
   pageHeader.append(
     createElement(
       documentRef,
@@ -96,20 +175,14 @@ export function createStaffProfilePage({
       "staff-profile__eyebrow",
       "پروفایل کارمند · نسخه نمایشی"
     ),
-    createElement(
-      documentRef,
-      "h2",
-      "staff-profile__title",
-      "مشخصات پرسنل"
-    ),
+    title,
     createElement(
       documentRef,
       "p",
       "staff-profile__description",
-      "خلاصه اطلاعات نمونه کارمند در این بخش نمایش داده می‌شود."
+      "اطلاعات نمونه هویتی، شغلی و راه‌های تماس در این صفحه نمایش داده می‌شود."
     )
   );
-  pageHeader.querySelector("h2").id = "staff-profile-title";
 
   const demoNotice = createElement(
     documentRef,
@@ -154,14 +227,14 @@ export function createStaffProfilePage({
     )
   );
 
-  const fields = createElement(
+  const summaryFields = createElement(
     documentRef,
     "div",
     "staff-profile__fields"
   );
-  fields.setAttribute("role", "list");
-  fields.setAttribute("aria-label", "اطلاعات خلاصه کارمند");
-  fields.append(
+  summaryFields.setAttribute("role", "list");
+  summaryFields.setAttribute("aria-label", "اطلاعات خلاصه کارمند");
+  summaryFields.append(
     createSummaryField(
       documentRef,
       "شماره پرسنلی",
@@ -179,8 +252,31 @@ export function createStaffProfilePage({
     )
   );
 
-  summaryCard.append(avatar, identity, fields);
+  summaryCard.append(avatar, identity, summaryFields);
 
-  page.append(pageHeader, demoNotice, summaryCard);
+  const identitySection = createInfoSection(documentRef, {
+    id: "identity",
+    title: "اطلاعات هویتی",
+    fields: profile.identity
+  });
+  const employmentSection = createInfoSection(documentRef, {
+    id: "employment",
+    title: "اطلاعات استخدامی و سازمانی",
+    fields: profile.employment
+  });
+  const contactSection = createInfoSection(documentRef, {
+    id: "contact",
+    title: "اطلاعات تماس",
+    fields: profile.contact
+  });
+
+  page.append(
+    pageHeader,
+    demoNotice,
+    summaryCard,
+    identitySection,
+    employmentSection,
+    contactSection
+  );
   return page;
 }

@@ -38,9 +38,8 @@ async function expectSuccessfulLogin(page) {
   await expect(page.locator("[data-shell-user-name]")).toHaveText(
     "علیرضا ممقانیان"
   );
-  await expect(
-    page.getByRole("heading", { name: "مشخصات پرسنل" })
-  ).toBeVisible();
+  // هدر برنامه و عنوان خود صفحه متن یکسان دارند؛ عنوان یکتای محتوای صفحه هدف است.
+  await expect(page.locator("#staff-profile-title")).toBeVisible();
 
   // ساخت تمام آیکون‌های نوار پایین باید در زمان مقداردهی قالب بدون خطا انجام شود.
   await expect(

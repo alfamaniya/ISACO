@@ -1,0 +1,144 @@
+/*
+ * ISACO — Weekly staff lunch and dinner preview
+ * All interface colors are sourced from the centralized design tokens.
+ */
+
+.staff-lunch {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  align-content: start;
+}
+
+.staff-lunch__header {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.staff-lunch__eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.staff-lunch__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.7;
+}
+
+.staff-lunch__description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__range {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.staff-lunch__range-title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.staff-lunch__range-value {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.staff-lunch__notice {
+  width: min(100%, 48rem);
+  margin: 0 auto;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-info-border);
+  border-radius: 0.75rem;
+  background: var(--color-info-background);
+  color: var(--color-info-text);
+  font-size: 0.77rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__days-section {
+  min-width: 0;
+}
+
+.staff-lunch__days {
+  display: grid;
+  width: min(100%, 48rem);
+  gap: 0.7rem;
+  margin-inline: auto;
+}
+
+.staff-lunch__day {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+}
+
+.staff-lunch__day-header {
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.staff-lunch__day-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__day-placeholder {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .staff-lunch {
+    gap: 0.85rem;
+  }
+
+  .staff-lunch__range,
+  .staff-lunch__day {
+    padding: 0.8rem;
+  }
+
+  .staff-lunch__days {
+    gap: 0.6rem;
+  }
+}

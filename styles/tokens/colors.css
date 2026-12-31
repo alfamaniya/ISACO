@@ -1,0 +1,38 @@
+/*
+ * ISACO — Central color palette
+ * مرجع یگانه مقادیر پایه رنگ پروژه.
+ * توکن‌های کاربردی رابط کاربری در وظیفه R2.2 تعریف می‌شوند.
+ */
+
+:root {
+  /* طیف آبی نفتی */
+  --petroleum-950: #0B2D3A;
+  --petroleum-900: #0E3546;
+  --petroleum-800: #12475C;
+  --petroleum-700: #185F79;
+
+  /* طیف آبی مکمل */
+  --blue-600: #207A97;
+  --blue-500: #3195B4;
+  --blue-400: #62B2C9;
+  --blue-300: #92CCDB;
+  --blue-200: #C4E4EC;
+  --blue-100: #E5F3F7;
+  --blue-50: #F4FAFC;
+
+  /* طیف خنثی */
+  --neutral-950: #172B33;
+  --neutral-700: #526873;
+  --neutral-500: #82949C;
+  --neutral-300: #C9D5DA;
+  --neutral-200: #DDE6E9;
+  --neutral-100: #EEF3F5;
+  --neutral-50: #F7FAFB;
+  --neutral-white: #FFFFFF;
+
+  /* رنگ‌های پایه وضعیت */
+  --success-700: #237A55;
+  --warning-700: #A96B16;
+  --danger-700: #B83B4B;
+  --info-700: #207A97;
+}

@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.12.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.12.0">
-    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.12.0">
+    <meta name="application-version" content="1.13.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.13.0">
+    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.13.0">
     <title>پیش‌نمایش سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
@@ -32,7 +32,7 @@
             </header>
 
             <div class="card__body">
-              <form class="login-preview__form" aria-describedby="login-preview-note">
+              <form class="login-preview__form" aria-describedby="login-preview-note" novalidate>
                 <div class="form-field">
                   <label class="form-field__label" for="login-username">نام کاربری</label>
                   <input
@@ -42,7 +42,10 @@
                     type="text"
                     placeholder="کد ملی"
                     autocomplete="username"
+                    aria-describedby="login-username-error"
+                    required
                   >
+                  <p class="form-field__error" id="login-username-error" hidden></p>
                 </div>
 
                 <div class="form-field">
@@ -55,6 +58,8 @@
                       type="password"
                       placeholder="شناسنامه به اضافه شماره کارت"
                       autocomplete="current-password"
+                      aria-describedby="login-password-error"
+                      required
                     >
                     <button
                       class="button button--outline login-preview__password-toggle"
@@ -64,10 +69,11 @@
                       aria-label="نمایش رمز عبور"
                     >◎</button>
                   </div>
+                  <p class="form-field__error" id="login-password-error" hidden></p>
                 </div>
 
                 <div class="login-preview__actions">
-                  <button class="button button--primary button--block" type="submit" disabled>
+                  <button class="button button--primary button--block" type="submit">
                     ورود به سامانه
                   </button>
                   <a class="login-preview__forgot" href="#login-preview-note">بازیابی رمز عبور</a>
@@ -84,21 +90,22 @@
             class="status-message status-message--info"
             id="login-preview-note"
             role="status"
+            aria-live="polite"
             aria-label="اطلاع‌رسانی وضعیت پیش‌نمایش"
           >
-            <span class="status-message__marker" aria-hidden="true">i</span>
+            <span class="status-message__marker" id="login-preview-note-marker" aria-hidden="true">i</span>
             <div class="status-message__content">
-              <p class="status-message__title">نسخه نمایشی سامانه</p>
-              <p class="status-message__text">
-                نمایش و مخفی‌سازی رمز عبور فعال است. اعتبارسنجی و ورود به سامانه هنوز در مراحل بعدی پیاده‌سازی می‌شوند؛
-                دکمه ورود در وضعیت فعلی عمداً غیرفعال است.
+              <p class="status-message__title" id="login-preview-note-title">نسخه نمایشی سامانه</p>
+              <p class="status-message__text" id="login-preview-note-text">
+                نمایش و مخفی‌سازی رمز عبور فعال است. فیلدهای خالی بررسی می‌شوند؛
+                بررسی اعتبارنامه و ورود به سامانه در مراحل بعدی انجام می‌شوند.
               </p>
             </div>
           </aside>
 
           <footer class="login-preview__footer">
             <span>سامانه رفاهی کارکنان ایساکو</span>
-            <span dir="ltr">v1.12.0</span>
+            <span dir="ltr">v1.13.0</span>
           </footer>
         </div>
       </section>
@@ -111,8 +118,8 @@
           </h2>
           <p class="app-shell-preview__description">
             وضعیت فعال در نوار پایین با زمینه، حاشیه و رنگ متمایز نمایش داده می‌شود.
-            در این پیش‌نمایش «مشخصات پرسنل» فقط به‌عنوان نمونه بصری انتخاب شده است؛
-            صفحه پیش‌فرض پس از ورود هنوز تعیین نشده است.
+            «مشخصات پرسنل» به‌عنوان مقصد اولیه پس از ورود موفق انتخاب شده است؛
+            اتصال اجرایی ورود به این مقصد در مرحله R4.8 انجام می‌شود.
           </p>
         </header>
 
@@ -132,6 +139,6 @@
       </section>
     </main>
 
-    <script type="module" src="./scripts/app/main.js?v=1.12.0"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.13.0"></script>
   </body>
 </html>

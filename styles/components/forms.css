@@ -1,0 +1,127 @@
+/*
+ * ISACO — Reusable form field styles
+ * برچسب، کنترل ورودی، متن راهنما و وضعیت خطا برای فرم‌های ماژول‌های مختلف.
+ * رنگ‌ها فقط از توکن‌های مرکزی styles/tokens/colors.css دریافت می‌شوند.
+ *
+ * الگوی معنایی پیشنهادی:
+ * .form-field > label.form-field__label
+ * .form-field > input/select/textarea.form-field__control
+ * .form-field > .form-field__hint یا .form-field__error
+ * برای وضعیت خطا، aria-invalid="true" روی کنترل قرار گیرد.
+ */
+
+.form-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-text-primary);
+  font-size: 0.925rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.form-field__required {
+  color: var(--color-danger);
+}
+
+.form-field__control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.875rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  line-height: 1.5;
+  text-align: start;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.form-field__control::placeholder {
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
+
+.form-field__control:hover:not(:disabled):not([aria-invalid="true"]) {
+  border-color: var(--color-primary-hover);
+}
+
+.form-field__control:focus-visible {
+  border-color: var(--color-primary);
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.form-field__control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.form-field__control[aria-invalid="true"]:focus-visible {
+  border-color: var(--color-danger);
+}
+
+.form-field__control:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.form-field__control:disabled::placeholder {
+  color: var(--color-text-disabled);
+}
+
+select.form-field__control {
+  cursor: pointer;
+}
+
+select.form-field__control:disabled {
+  cursor: not-allowed;
+}
+
+textarea.form-field__control {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.form-field__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.825rem;
+  line-height: 1.6;
+}
+
+.form-field__error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: 0.825rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.form-field--compact {
+  gap: 0.375rem;
+}
+
+.form-field--compact .form-field__control {
+  min-height: 2.5rem;
+  padding-block: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-field__control {
+    transition: none;
+  }
+}

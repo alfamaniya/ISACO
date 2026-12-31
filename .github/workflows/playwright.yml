@@ -28,7 +28,8 @@ permissions:
 
 jobs:
   login-e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 officially supports the Ubuntu 24.04 runner image.
+    runs-on: ubuntu-24.04
     steps:
       - name: دریافت کد مخزن
         uses: actions/checkout@v4

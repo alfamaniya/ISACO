@@ -296,3 +296,132 @@ for (const scenario of emptyFieldScenarios) {
       .toEqual([]);
   });
 }
+
+
+test("فهرست احکام به ترتیب جدیدترین و جزئیات حکم انتخاب‌شده نمایش داده می‌شود", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const orders = page.locator('[data-profile-section="orders"]');
+  await expect(orders.getByRole("heading", { name: "احکام کارگزینی" }))
+    .toBeVisible();
+  const list = orders.getByRole("list", { name: "فهرست احکام کارگزینی از جدیدترین" });
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+
+  const latest = list.locator('[data-order-id="order-1405-09"]');
+  const previous = list.locator('[data-order-id="order-1405-06"]');
+  await expect(latest).toHaveAttribute("aria-pressed", "true");
+  await expect(previous).toHaveAttribute("aria-pressed", "false");
+  await expect(orders.locator(".staff-profile__order-detail"))
+    .toContainText("۱۴۰۵/۰۹/۱۵");
+  await expect(orders.locator(".staff-profile__order-fields dt")).toHaveText([
+    "شماره حکم",
+    "تاریخ صدور",
+    "تاریخ اجرا",
+    "عنوان شغل",
+    "پست سازمانی",
+    "واحد سازمانی",
+    "محل خدمت",
+    "گروه و طبقه شغلی",
+    "نوع استخدام",
+    "وضعیت حکم"
+  ]);
+
+  await previous.click();
+  await expect(previous).toHaveAttribute("aria-pressed", "true");
+  await expect(latest).toHaveAttribute("aria-pressed", "false");
+  await expect(orders.locator(".staff-profile__order-fields dd").nth(1))
+    .toHaveText("۱۴۰۵/۰۶/۰۱");
+  await expect(orders.locator(".staff-profile__order-fields dd").nth(4))
+    .toHaveText("کارشناس پشتیبانی سامانه‌ها");
+
+  expect(errors, "خطای JavaScript نباید هنگام انتخاب حکم رخ دهد.").toEqual([]);
+});
+
+test("ممیزی یکپارچه صفحه: شش گروه اطلاعاتی و پوشیدگی پیش‌فرض شش فیلد حساس", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const profile = page.locator(".staff-profile");
+  await expect(profile.locator("[data-profile-section]")).toHaveCount(6);
+  await expect(profile.locator("[data-profile-section] h3")).toHaveText([
+    "اطلاعات هویتی",
+    "اطلاعات استخدامی و سازمانی",
+    "اطلاعات تماس",
+    "اطلاعات بانکی",
+    "حقوق و مزایا",
+    "احکام کارگزینی"
+  ]);
+  await expect(profile.locator('[data-sensitive-field="true"]')).toHaveCount(6);
+
+  const sensitiveFields = profile.locator('[data-sensitive-field="true"]');
+  for (let index = 0; index < 6; index += 1) {
+    const field = sensitiveFields.nth(index);
+    await expect(field.locator("dd")).toContainText("•");
+    await expect(field.locator("button[data-sensitive-toggle]"))
+      .toHaveAttribute("aria-pressed", "false");
+  }
+
+  await expect(
+    profile.locator(".staff-profile__compensation-details")
+  ).toBeHidden();
+  await expect(
+    profile.locator(".staff-profile__orders-notice")
+  ).toContainText("ساختگی");
+
+  expect(errors, "خطای JavaScript نباید هنگام نمایش کل پروفایل رخ دهد.")
+    .toEqual([]);
+});
+
+test("ممیزی واکنش‌گرایی پروفایل در موبایل بدون پیمایش افقی", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const layout = await page.evaluate(() => {
+    const gridColumnCount = (selector) => {
+      const element = document.querySelector(selector);
+      if (!element) {
+        return 0;
+      }
+
+      return getComputedStyle(element).gridTemplateColumns
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+    };
+
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      orderColumns: gridColumnCount(".staff-profile__order-fields"),
+      detailColumns: gridColumnCount(
+        '[data-profile-section="identity"] .staff-profile__details'
+      ),
+      compensationColumns: gridColumnCount(
+        ".staff-profile__compensation-summary"
+      )
+    };
+  });
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.orderColumns).toBe(1);
+  expect(layout.detailColumns).toBe(1);
+  expect(layout.compensationColumns).toBe(1);
+  expect(errors, "خطای JavaScript نباید در چیدمان موبایل رخ دهد.").toEqual([]);
+});

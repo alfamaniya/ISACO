@@ -574,7 +574,7 @@ test("پیش‌نمایش بین صفحات جابه‌جا می‌شود و ا�
     const columns = (selector) => {
       const element = document.querySelector(selector);
       return element
-        ? getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length
+        ? getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
         : 0;
     };
 

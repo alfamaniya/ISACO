@@ -1,5 +1,7 @@
 /**
- * اعتبارسنجی دقیق اعتبارنامه نمایشی و پیام خطای عمومی ISACO.
+ * اعتبارسنجی اعتبارنامه نمایشی ISACO.
+ * ارقام فارسی و عربی به رقم لاتین متناظر تبدیل می‌شوند تا مقدار نمایشی
+ * «۱» در صفحه با مقدار ثابت 1 هم‌خوان باشد.
  * این ماژول صرفاً رفتار نمایشی سمت کاربر است و احراز هویت امن محسوب نمی‌شود.
  */
 
@@ -22,8 +24,26 @@ const INITIAL_STATUS = {
   marker: "i"
 };
 
+/**
+ * ارقام فارسی (۰ تا ۹) و عربی (٠ تا ٩) را به ارقام لاتین تبدیل می‌کند.
+ * سایر نویسه‌ها، از جمله فاصله‌ها، بدون تغییر باقی می‌مانند.
+ */
+export function normalizeCredentialDigits(value) {
+  return String(value).replace(/[۰-۹٠-٩]/g, (digit) => {
+    const codePoint = digit.charCodeAt(0);
+    const zeroCodePoint = codePoint >= 0x06f0 && codePoint <= 0x06f9
+      ? 0x06f0
+      : 0x0660;
+
+    return String(codePoint - zeroCodePoint);
+  });
+}
+
 export function areDemoCredentialsValid(username, password) {
-  return username === DEMO_USERNAME && password === DEMO_PASSWORD;
+  return (
+    normalizeCredentialDigits(username) === DEMO_USERNAME &&
+    normalizeCredentialDigits(password) === DEMO_PASSWORD
+  );
 }
 
 export function initializeDemoCredentialsValidation(documentRef = document) {

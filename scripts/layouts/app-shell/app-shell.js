@@ -337,7 +337,8 @@ export function createAppShell({
     activeDestination
   );
 
-  shell.append(header, content, bottomNavigation);
+  // نوار پنج‌گزینه‌ای در ابتدای قالب قرار می‌گیرد تا بالای محتوای صفحات باشد.
+  shell.append(bottomNavigation, header, content);
 
   return shell;
 }

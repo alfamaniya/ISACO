@@ -55,7 +55,7 @@ test("صفحه ناهار و شام بازه هفتگی و هفت سربرگ ت�
   expect(errors, "خطای JavaScript در صفحه ناهار و شام نباید رخ دهد.").toEqual([]);
 });
 
-test("صفحه هفتگی ناهار و شام در موبایل بدون پیمایش افقی نمایش داده می‌شود", async ({ page }) => {
+test("صفحه ناهار و شام در موبایل بدون پیمایش افقی نمایش داده می‌شود", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -65,6 +65,7 @@ test("صفحه هفتگی ناهار و شام در موبایل بدون پیم
     const pageElement = document.querySelector('[data-page="staff-lunch"]');
     const days = Array.from(document.querySelectorAll("[data-menu-day]"));
     const mealRows = Array.from(document.querySelectorAll("[data-meal-row]"));
+    const summary = document.querySelector("[data-selection-summary]");
 
     return {
       viewportWidth: window.innerWidth,
@@ -72,6 +73,7 @@ test("صفحه هفتگی ناهار و شام در موبایل بدون پیم
       pageWidth: pageElement?.getBoundingClientRect().width ?? 0,
       dayCount: days.length,
       mealRowCount: mealRows.length,
+      summaryWidth: summary?.getBoundingClientRect().width ?? 0,
       widestDay: Math.max(...days.map((day) => day.getBoundingClientRect().width)),
       widestMealRow: Math.max(...mealRows.map((row) => row.getBoundingClientRect().width))
     };
@@ -81,6 +83,7 @@ test("صفحه هفتگی ناهار و شام در موبایل بدون پیم
   expect(layout.mealRowCount).toBe(28);
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.pageWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.summaryWidth).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.widestDay).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.widestMealRow).toBeLessThanOrEqual(layout.viewportWidth);
 
@@ -267,4 +270,173 @@ test("جابه‌جایی هفته‌ها هفت روز را نشان می‌د�
   await expect(next).toBeDisabled();
 
   expect(errors, "خطای JavaScript در جابه‌جایی بازه‌های منو نباید رخ دهد.").toEqual([]);
+});
+
+test("خلاصه انتخاب‌ها را نشان می‌دهد و ثبت نمایشی را مدیریت می‌کند", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const summary = lunch.locator("[data-selection-summary]");
+  const submit = summary.locator("[data-submit-selections]");
+  const saturday = lunch.locator('[data-menu-day="2026-12-26"]');
+
+  await expect(summary.getByRole("heading", { name: "خلاصه انتخاب‌های شما" })).toBeVisible();
+  await expect(summary.locator("[data-summary-empty]")).toBeVisible();
+  await expect(submit).toBeDisabled();
+
+  await saturday.locator('[data-meal-select][data-meal-key="main"]').check();
+  await saturday.locator('[data-meal-select][data-meal-key="dinner"]').check();
+
+  await expect(summary.locator("[data-summary-stats]")).toContainText("۲ وعده انتخاب‌شده");
+  await expect(summary.locator('[data-summary-day="2026-12-26"]')).toContainText("چلو مرغ زعفرانی");
+  await expect(summary.locator('[data-summary-day="2026-12-26"]')).toContainText("خوراک گوشت و سیب‌زمینی");
+  await expect(submit).toBeEnabled();
+  await expect(saturday).toHaveAttribute("data-selection-status", "draft");
+
+  await submit.click();
+  await expect(summary.locator("[data-submission-message]")).toBeVisible();
+  await expect(summary.locator("[data-submission-message]")).toContainText("ثبت نمایشی ۲ وعده");
+  await expect(saturday).toHaveAttribute("data-selection-status", "submitted");
+  await expect(saturday.locator("[data-day-selection-status]")).toHaveText("ثبت‌شده");
+  await expect(submit).toBeDisabled();
+
+  await saturday.locator('[data-meal-select][data-meal-key="diet"]').check();
+  await expect(saturday).toHaveAttribute("data-selection-status", "needs-update");
+  await expect(submit).toBeEnabled();
+  await expect(summary.locator("[data-submission-message]")).toContainText("تغییرات تازه‌ای");
+
+  expect(errors, "خطای JavaScript در خلاصه و ثبت نمایشی نباید رخ دهد.").toEqual([]);
+});
+
+test("لغو انتخاب ثبت‌شده تا ثبت دوباره به‌عنوان تغییر معلق نمایش داده می‌شود", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const saturday = lunch.locator('[data-menu-day="2026-12-26"]');
+  const mainMeal = saturday.locator('[data-meal-select][data-meal-key="main"]');
+  const summary = lunch.locator("[data-selection-summary]");
+  const submit = summary.locator("[data-submit-selections]");
+
+  await mainMeal.check();
+  await submit.click();
+  await mainMeal.uncheck();
+
+  await expect(summary.locator('[data-summary-day="2026-12-26"]')).toContainText("لغو انتخاب قبلی");
+  await expect(summary.locator('[data-summary-day="2026-12-26"]')).toHaveAttribute(
+    "data-summary-status",
+    "cancel-pending"
+  );
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect(summary.locator("[data-submission-message]")).toContainText(
+    "لغو انتخاب‌های قبلی"
+  );
+  await expect(summary.locator("[data-summary-empty]")).toBeVisible();
+  await expect(submit).toBeDisabled();
+
+  expect(errors, "خطای JavaScript در ثبت لغو انتخاب نباید رخ دهد.").toEqual([]);
+});
+
+test("روز بدون منو و روز پایان مهلت چهار ردیف غیرفعال و پیام روشن دارند", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const expiredDay = lunch.locator('[data-menu-day="2026-12-29"]');
+  const missingMenuDay = lunch.locator('[data-menu-day="2026-12-30"]');
+
+  await expect(expiredDay).toHaveAttribute("data-deadline-passed", "true");
+  await expect(expiredDay.locator("[data-meal-row]")).toHaveCount(4);
+  await expect(expiredDay.locator("[data-meal-select]")).toHaveCount(4);
+  await expect(expiredDay.locator("[data-meal-select]:disabled")).toHaveCount(4);
+  await expect(expiredDay.locator(".staff-lunch__day-notice")).toContainText(
+    "مهلت انتخاب این روز به پایان رسیده است"
+  );
+  await expect(expiredDay).toHaveAttribute("data-selection-status", "deadline-passed");
+
+  await expect(missingMenuDay).toHaveAttribute("data-menu-available", "false");
+  await expect(missingMenuDay.locator("[data-meal-row]")).toHaveCount(4);
+  await expect(missingMenuDay.locator("[data-meal-select]")).toHaveCount(4);
+  await expect(missingMenuDay.locator("[data-meal-select]:disabled")).toHaveCount(4);
+  await expect(missingMenuDay.locator(".staff-lunch__day-notice")).toContainText(
+    "هنوز منویی اعلام نشده است"
+  );
+  await expect(missingMenuDay.locator("[data-meal-name]").first()).toHaveText(
+    "منو هنوز اعلام نشده است"
+  );
+  await expect(missingMenuDay).toHaveAttribute("data-selection-status", "no-menu");
+
+  expect(errors, "خطای JavaScript در حالت‌های بدون منو و پایان مهلت نباید رخ دهد.").toEqual([]);
+});
+
+test("پیام‌های روزهای بسته به چک‌باکس‌های غیرفعال متصل هستند", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const expiredDay = lunch.locator('[data-menu-day="2026-12-29"]');
+  const missingMenuDay = lunch.locator('[data-menu-day="2026-12-30"]');
+
+  const expiredInputs = expiredDay.locator("[data-meal-select]");
+  const missingInputs = missingMenuDay.locator("[data-meal-select]");
+
+  for (const input of await expiredInputs.all()) {
+    await expect(input).toHaveAttribute(
+      "aria-describedby",
+      "staff-lunch-2026-12-29-availability-note"
+    );
+  }
+  for (const input of await missingInputs.all()) {
+    await expect(input).toHaveAttribute(
+      "aria-describedby",
+      "staff-lunch-2026-12-30-availability-note"
+    );
+  }
+
+  await expect(expiredDay.locator("#staff-lunch-2026-12-29-availability-note")).toBeVisible();
+  await expect(missingMenuDay.locator("#staff-lunch-2026-12-30-availability-note")).toBeVisible();
+
+  expect(errors, "خطای دسترس‌پذیری پیام وضعیت روزها نباید رخ دهد.").toEqual([]);
+});
+
+test("چیدمان خلاصه و ناوبری در موبایل واکنش‌گرا و قابل استفاده با صفحه‌کلید است", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openLunchPreview(page);
+
+  const lunch = page.locator('[data-page="staff-lunch"]');
+  const previous = lunch.getByRole("button", { name: "نمایش هفته قبل" });
+  const next = lunch.getByRole("button", { name: "نمایش هفته بعد" });
+  const submit = lunch.locator("[data-submit-selections]");
+
+  await previous.focus();
+  await expect(previous).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+
+  await next.click();
+  await next.click();
+  await expect(lunch.locator("[data-menu-day]")).toHaveCount(7);
+  await expect(next).toBeDisabled();
+
+  const layout = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    page: document.querySelector('[data-page="staff-lunch"]')?.scrollWidth ?? 0,
+    summary: document.querySelector("[data-selection-summary]")?.scrollWidth ?? 0,
+    submit: document.querySelector("[data-submit-selections]")?.getBoundingClientRect().width ?? 0
+  }));
+
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.page).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.summary).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.submit).toBeGreaterThan(0);
+
+  await submit.focus();
+  await expect(submit).toBeFocused();
+
+  expect(errors, "خطای JavaScript در ممیزی نهایی موبایل و فوکوس نباید رخ دهد.").toEqual([]);
 });

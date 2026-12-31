@@ -95,12 +95,14 @@
   background: var(--color-primary-subtle);
 }
 
-.staff-lunch__week-button:focus-visible {
+.staff-lunch__week-button:focus-visible,
+.staff-lunch__submit-button:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
-.staff-lunch__week-button:disabled {
+.staff-lunch__week-button:disabled,
+.staff-lunch__submit-button:disabled {
   color: var(--color-text-disabled);
   background: var(--color-surface-muted);
   cursor: not-allowed;
@@ -143,8 +145,10 @@
 .staff-lunch__day-header {
   display: flex;
   min-width: 0;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 0.2rem;
   padding-block-end: 0.55rem;
   border-block-end: 1px solid var(--color-divider);
 }
@@ -155,6 +159,43 @@
   font-size: 0.92rem;
   font-weight: 800;
   line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__day-status {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 99px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.staff-lunch__day[data-selection-status="submitted"] .staff-lunch__day-status {
+  border-color: var(--color-success-border);
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
+
+.staff-lunch__day[data-selection-status="draft"] .staff-lunch__day-status,
+.staff-lunch__day[data-selection-status="needs-update"] .staff-lunch__day-status,
+.staff-lunch__day[data-selection-status="cancel-pending"] .staff-lunch__day-status {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
+.staff-lunch__day-notice {
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-info-border);
+  border-radius: 0.6rem;
+  background: var(--color-info-background);
+  color: var(--color-info-text);
+  font-size: 0.72rem;
+  line-height: 1.7;
   text-align: center;
 }
 
@@ -230,13 +271,133 @@
   line-height: 1.7;
 }
 
+.staff-lunch__summary {
+  display: grid;
+  width: min(100%, 48rem);
+  gap: 0.7rem;
+  margin-inline: auto;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+}
+
+.staff-lunch__summary-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.98rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.staff-lunch__summary-stats {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__summary-empty {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.65rem;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.staff-lunch__summary-list {
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-lunch__summary-item {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.65rem;
+  background: var(--color-surface-muted);
+  text-align: right;
+}
+
+.staff-lunch__summary-day {
+  color: var(--color-text-primary);
+  font-size: 0.78rem;
+}
+
+.staff-lunch__summary-details {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.staff-lunch__summary-status {
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.staff-lunch__summary-item[data-summary-status="cancel-pending"] .staff-lunch__summary-status {
+  color: var(--color-warning);
+}
+
+.staff-lunch__submit-button {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.7rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.staff-lunch__submit-button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.staff-lunch__submission-message {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-success-border);
+  border-radius: 0.65rem;
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+  font-size: 0.76rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-lunch__summary-footnote {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.69rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
 @media (max-width: 600px) {
   .staff-lunch {
     gap: 0.85rem;
   }
 
   .staff-lunch__range,
-  .staff-lunch__day {
+  .staff-lunch__day,
+  .staff-lunch__summary {
     padding: 0.8rem;
   }
 

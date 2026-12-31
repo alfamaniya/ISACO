@@ -1,7 +1,7 @@
 /**
  * داده‌های کاملاً ساختگی منوی هفتگی ناهار و شام برای پیش‌نمایش ISACO
- * سه هفته پیوسته برای آزمایش جابه‌جایی بازه فراهم شده‌اند.
- * هیچ‌یک از نام غذاها یا وضعیت‌های شیفت از سامانه سازمانی دریافت نمی‌شوند.
+ * سه هفته پیوسته برای بررسی جابه‌جایی بازه فراهم شده‌اند.
+ * وضعیت‌های منو، مهلت و شیفت نمونه‌اند و از سامانه سازمانی نمی‌آیند.
  */
 
 function createMenuDay({
@@ -11,13 +11,17 @@ function createMenuDay({
   bread,
   diet,
   dinner,
-  dinnerEligible
+  dinnerEligible,
+  menuAvailable = true,
+  deadlinePassed = false
 }) {
   return Object.freeze({
     id,
     date,
     meals: Object.freeze({ main, bread, diet, dinner }),
-    dinnerEligible
+    dinnerEligible,
+    menuAvailable,
+    deadlinePassed
   });
 }
 
@@ -43,13 +47,15 @@ export const demoStaffLunchWeeks = Object.freeze([
       id: "2026-12-21", date: "2026-12-21",
       main: "چلو کباب تابه‌ای", bread: "ساندویچ فلافل",
       diet: "بوقلمون گریل با سبزیجات", dinner: "خوراک مرغ و قارچ",
-      dinnerEligible: true
+      dinnerEligible: true,
+      deadlinePassed: true
     },
     {
       id: "2026-12-22", date: "2026-12-22",
       main: "لوبیاپلو با گوشت", bread: "ساندویچ پنیر و گردو",
       diet: "خوراک سبزیجات و حبوبات", dinner: "ماکارونی با گوشت",
-      dinnerEligible: false
+      dinnerEligible: false,
+      menuAvailable: false
     },
     {
       id: "2026-12-23", date: "2026-12-23",
@@ -93,13 +99,15 @@ export const demoStaffLunchWeeks = Object.freeze([
       id: "2026-12-29", date: "2026-12-29",
       main: "چلو خورشت قورمه‌سبزی", bread: "ساندویچ مرغ ریش‌ریش",
       diet: "خوراک لوبیا و سبزیجات", dinner: "ماکارونی با گوشت",
-      dinnerEligible: false
+      dinnerEligible: false,
+      deadlinePassed: true
     },
     {
       id: "2026-12-30", date: "2026-12-30",
       main: "لوبیاپلو با گوشت", bread: "ساندویچ فلافل",
       diet: "مرغ آب‌پز با سبزیجات", dinner: "خوراک بادمجان و گوشت",
-      dinnerEligible: true
+      dinnerEligible: true,
+      menuAvailable: false
     },
     {
       id: "2026-12-31", date: "2026-12-31",
@@ -137,13 +145,15 @@ export const demoStaffLunchWeeks = Object.freeze([
       id: "2027-01-05", date: "2027-01-05",
       main: "استانبولی‌پلو", bread: "ساندویچ فلافل",
       diet: "خوراک عدس و سبزیجات", dinner: "چلو مرغ ساده",
-      dinnerEligible: true
+      dinnerEligible: true,
+      deadlinePassed: true
     },
     {
       id: "2027-01-06", date: "2027-01-06",
       main: "چلو خورشت کرفس", bread: "ساندویچ مرغ و قارچ",
       diet: "ماهی گریل با سالاد", dinner: "خوراک بادمجان",
-      dinnerEligible: false
+      dinnerEligible: false,
+      menuAvailable: false
     },
     {
       id: "2027-01-07", date: "2027-01-07",
@@ -160,5 +170,4 @@ export const demoStaffLunchWeeks = Object.freeze([
   ])
 ]);
 
-// حفظ نام خروجی قبلی برای استفاده احتمالی در آزمون‌ها یا پیش‌نمایش‌های قدیمی.
 export const demoStaffLunchMenu = demoStaffLunchWeeks[1];

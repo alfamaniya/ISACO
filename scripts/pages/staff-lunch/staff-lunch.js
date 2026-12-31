@@ -1,6 +1,6 @@
 /**
  * صفحه ثبت ناهار و شام برای نسخه نمایشی ISACO
- * انتخاب ناهار و شام مستقل و وضعیت شام بر پایه داده ساختگی همان روز است.
+ * همه انتخاب‌ها و ثبت‌ها در حافظه صفحه و صرفاً نمایشی هستند.
  */
 
 const MEAL_KEYS = ["main", "bread", "diet", "dinner"];
@@ -10,6 +10,7 @@ const MEAL_ROWS = Object.freeze([
   Object.freeze({ key: "diet", category: "lunch", label: "ناهار - غذای رژیمی" }),
   Object.freeze({ key: "dinner", category: "dinner", label: "شام" })
 ]);
+const EMPTY_SELECTION = Object.freeze({ lunch: "", dinner: false });
 const PERSIAN_DAY_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   weekday: "long",
   day: "numeric",
@@ -78,7 +79,10 @@ function validateMenuWeek(days, knownIds) {
       MEAL_KEYS.some(
         (key) => typeof day.meals[key] !== "string" || !day.meals[key].trim()
       ) ||
-      typeof day.dinnerEligible !== "boolean"
+      typeof day.dinnerEligible !== "boolean" ||
+      typeof day.menuAvailable !== "boolean" ||
+      typeof day.deadlinePassed !== "boolean" ||
+      (day.menuAvailable === false && day.deadlinePassed === true)
     ) {
       throw new TypeError("اطلاعات هر روز منو باید کامل و دارای شناسه یکتا باشد.");
     }
@@ -122,7 +126,70 @@ function validateMenuWeeks(weeks) {
   });
 }
 
-function createMealRow(documentRef, day, meal, selectedLunch, selectedDinner) {
+function hasSelection(selection) {
+  return Boolean(selection.lunch || selection.dinner);
+}
+
+function areSelectionsEqual(first, second) {
+  return first.lunch === second.lunch && first.dinner === second.dinner;
+}
+
+function formatDay(date) {
+  return PERSIAN_DAY_FORMATTER.format(new Date(`${date}T12:00:00.000Z`));
+}
+
+function getCurrentSelection(dayId, selectedLunchByDay, selectedDinnerByDay) {
+  return {
+    lunch: selectedLunchByDay.get(dayId) ?? "",
+    dinner: selectedDinnerByDay.has(dayId)
+  };
+}
+
+function getDaySelectionStatus(
+  day,
+  selectedLunchByDay,
+  selectedDinnerByDay,
+  submittedSelections
+) {
+  if (!day.menuAvailable) {
+    return { value: "no-menu", label: "منو اعلام نشده" };
+  }
+
+  if (day.deadlinePassed) {
+    return { value: "deadline-passed", label: "مهلت پایان‌یافته" };
+  }
+
+  const current = getCurrentSelection(
+    day.id,
+    selectedLunchByDay,
+    selectedDinnerByDay
+  );
+  const submitted = submittedSelections.get(day.id) ?? EMPTY_SELECTION;
+
+  if (areSelectionsEqual(current, submitted)) {
+    return hasSelection(current)
+      ? { value: "submitted", label: "ثبت‌شده" }
+      : { value: "empty", label: "بدون انتخاب" };
+  }
+
+  if (hasSelection(current)) {
+    return submittedSelections.has(day.id)
+      ? { value: "needs-update", label: "نیازمند ثبت مجدد" }
+      : { value: "draft", label: "ثبت‌نشده" };
+  }
+
+  return hasSelection(submitted)
+    ? { value: "cancel-pending", label: "لغو انتخاب؛ در انتظار ثبت" }
+    : { value: "empty", label: "بدون انتخاب" };
+}
+
+function createMealRow(
+  documentRef,
+  day,
+  meal,
+  selectedLunch,
+  selectedDinner
+) {
   const row = createElement(documentRef, "div", "staff-lunch__meal-row");
   row.dataset.mealRow = "true";
   row.dataset.mealKey = meal.key;
@@ -146,49 +213,71 @@ function createMealRow(documentRef, day, meal, selectedLunch, selectedDinner) {
     "staff-lunch__meal-type",
     meal.label
   );
+  const nameText = day.menuAvailable
+    ? day.meals[meal.key]
+    : "منو هنوز اعلام نشده است";
   const name = createElement(
     documentRef,
     "span",
     "staff-lunch__meal-name",
-    day.meals[meal.key]
+    nameText
   );
   name.dataset.mealName = "true";
   copy.append(type, name);
   label.append(input, copy);
   row.append(label);
 
-  if (meal.category === "dinner") {
-    const eligible = day.dinnerEligible === true;
-    const hintId = `staff-lunch-${day.id}-dinner-hint`;
-    const hintText = eligible
-      ? "بر اساس وضعیت شیفت نمونه، امکان انتخاب شام فعال است."
-      : "طبق وضعیت شیفت نمونه، امکان انتخاب شام برای این روز وجود ندارد.";
+  const isBlocked = !day.menuAvailable || day.deadlinePassed;
+  const isDinnerUnavailable = meal.category === "dinner" && !day.dinnerEligible;
+  input.disabled = isBlocked || isDinnerUnavailable;
+
+  if (!input.disabled) {
+    input.checked = meal.category === "dinner"
+      ? selectedDinner
+      : selectedLunch === meal.key;
+  }
+
+  let hintText = "";
+  if (!day.menuAvailable || day.deadlinePassed) {
+    input.setAttribute("aria-describedby", `staff-lunch-${day.id}-availability-note`);
+  } else if (meal.category === "dinner" && !day.dinnerEligible) {
+    hintText = "طبق وضعیت شیفت نمونه، امکان انتخاب شام برای این روز وجود ندارد.";
+  } else if (meal.category === "dinner") {
+    hintText = "بر اساس وضعیت شیفت نمونه، امکان انتخاب شام فعال است.";
+  }
+
+  if (hintText) {
+    const hintId = `staff-lunch-${day.id}-${meal.key}-hint`;
     const hint = createElement(
       documentRef,
       "span",
       "staff-lunch__meal-hint",
       hintText
     );
-
-    input.disabled = !eligible;
-    input.checked = eligible && selectedDinner;
-    input.setAttribute("aria-describedby", hintId);
     hint.id = hintId;
+    input.setAttribute("aria-describedby", hintId);
     row.append(hint);
-  } else {
-    input.checked = selectedLunch === meal.key;
   }
 
   return row;
 }
 
-function createMenuDayCard(documentRef, day, selectedLunch, selectedDinner) {
+function createMenuDayCard(
+  documentRef,
+  day,
+  selectedLunch,
+  selectedDinner,
+  status
+) {
   const article = createElement(documentRef, "article", "staff-lunch__day");
   article.setAttribute("data-menu-day", day.id);
   article.setAttribute("data-menu-date", day.date);
   article.setAttribute("data-dinner-eligible", String(day.dinnerEligible));
+  article.setAttribute("data-menu-available", String(day.menuAvailable));
+  article.setAttribute("data-deadline-passed", String(day.deadlinePassed));
   article.setAttribute("data-selected-lunch", selectedLunch ?? "");
   article.setAttribute("data-selected-dinner", String(selectedDinner));
+  article.setAttribute("data-selection-status", status.value);
 
   const header = createElement(
     documentRef,
@@ -199,9 +288,18 @@ function createMenuDayCard(documentRef, day, selectedLunch, selectedDinner) {
     documentRef,
     "h3",
     "staff-lunch__day-title",
-    PERSIAN_DAY_FORMATTER.format(new Date(`${day.date}T12:00:00.000Z`))
+    formatDay(day.date)
   );
   title.id = `staff-lunch-day-${day.id}`;
+
+  const statusLabel = createElement(
+    documentRef,
+    "span",
+    "staff-lunch__day-status",
+    status.label
+  );
+  statusLabel.dataset.daySelectionStatus = "true";
+  header.append(title, statusLabel);
 
   const meals = createElement(documentRef, "section", "staff-lunch__meals");
   meals.setAttribute("aria-label", "انتخاب وعده‌های این روز");
@@ -213,8 +311,22 @@ function createMenuDayCard(documentRef, day, selectedLunch, selectedDinner) {
     );
   });
 
-  header.append(title);
-  article.append(header, meals);
+  article.append(header);
+  if (!day.menuAvailable || day.deadlinePassed) {
+    const noteText = day.menuAvailable
+      ? "مهلت انتخاب این روز به پایان رسیده است؛ گزینه‌های این روز دیگر قابل تغییر نیستند."
+      : "برای این روز هنوز منویی اعلام نشده است؛ پس از اعلام منو امکان انتخاب فراهم می‌شود.";
+    const dayNotice = createElement(
+      documentRef,
+      "p",
+      "staff-lunch__day-notice",
+      noteText
+    );
+    dayNotice.id = `staff-lunch-${day.id}-availability-note`;
+    dayNotice.setAttribute("role", "note");
+    article.append(dayNotice);
+  }
+  article.append(meals);
   article.setAttribute("aria-labelledby", title.id);
 
   return article;
@@ -224,7 +336,8 @@ function initializeMealSelection(
   daysList,
   daysById,
   selectedLunchByDay,
-  selectedDinnerByDay
+  selectedDinnerByDay,
+  updateSelectionUi
 ) {
   daysList.addEventListener("change", (event) => {
     const input = event.target;
@@ -248,7 +361,7 @@ function initializeMealSelection(
     }
 
     if (category === "dinner") {
-      if (!day.dinnerEligible) {
+      if (!day.dinnerEligible || !day.menuAvailable || day.deadlinePassed) {
         input.checked = false;
         return;
       }
@@ -263,34 +376,31 @@ function initializeMealSelection(
         "data-selected-dinner",
         String(selectedDinnerByDay.has(dayId))
       );
+    } else if (category === "lunch") {
+      if (input.checked) {
+        selectedLunchByDay.set(dayId, mealKey);
+      } else if (selectedLunchByDay.get(dayId) === mealKey) {
+        selectedLunchByDay.delete(dayId);
+      }
+
+      const selectedMeal = selectedLunchByDay.get(dayId) ?? "";
+      dayCard
+        .querySelectorAll('[data-meal-select][data-meal-category="lunch"]')
+        .forEach((choice) => {
+          choice.checked = choice.dataset.mealKey === selectedMeal;
+        });
+      dayCard.setAttribute("data-selected-lunch", selectedMeal);
+    } else {
       return;
     }
 
-    if (category !== "lunch") {
-      return;
-    }
-
-    if (input.checked) {
-      selectedLunchByDay.set(dayId, mealKey);
-    } else if (selectedLunchByDay.get(dayId) === mealKey) {
-      selectedLunchByDay.delete(dayId);
-    }
-
-    const selectedMeal = selectedLunchByDay.get(dayId) ?? "";
-
-    dayCard
-      .querySelectorAll('[data-meal-select][data-meal-category="lunch"]')
-      .forEach((choice) => {
-        choice.checked = choice.dataset.mealKey === selectedMeal;
-      });
-
-    dayCard.setAttribute("data-selected-lunch", selectedMeal);
+    updateSelectionUi();
   });
 }
 
 /**
  * صفحه هفتگی ناهار و شام را از داده ساختگی و فقط‌خواندنی می‌سازد.
- * انتخاب‌ها بین جابه‌جایی هفته‌ها در حافظه همان صفحه حفظ می‌شوند.
+ * انتخاب و ثبت نمایشی بین جابه‌جایی هفته‌ها در حافظه همان صفحه حفظ می‌شوند.
  */
 export function createStaffLunchPage({
   documentRef = document,
@@ -316,22 +426,17 @@ export function createStaffLunchPage({
     throw new RangeError("شماره بازه آغازین منو معتبر نیست.");
   }
 
-  const daysById = new Map(
-    menuWeeks.flat().map((day) => [day.id, day])
-  );
+  const daysById = new Map(menuWeeks.flat().map((day) => [day.id, day]));
   const selectedLunchByDay = new Map();
   const selectedDinnerByDay = new Set();
+  const submittedSelections = new Map();
   let activeWeekIndex = startingWeekIndex;
 
   const page = createElement(documentRef, "section", "staff-lunch");
   page.setAttribute("data-page", "staff-lunch");
   page.setAttribute("aria-labelledby", "staff-lunch-title");
 
-  const header = createElement(
-    documentRef,
-    "header",
-    "staff-lunch__header"
-  );
+  const header = createElement(documentRef, "header", "staff-lunch__header");
   const eyebrow = createElement(
     documentRef,
     "p",
@@ -353,14 +458,9 @@ export function createStaffLunchPage({
   );
   header.append(eyebrow, title, description);
 
-  const range = createElement(
-    documentRef,
-    "section",
-    "staff-lunch__range"
-  );
+  const range = createElement(documentRef, "section", "staff-lunch__range");
   range.setAttribute("aria-labelledby", "staff-lunch-range-title");
   range.dataset.menuWeekNavigation = "true";
-
   const rangeTitle = createElement(
     documentRef,
     "h3",
@@ -384,11 +484,7 @@ export function createStaffLunchPage({
   previousButton.dataset.weekNav = "previous";
   previousButton.setAttribute("aria-label", "نمایش هفته قبل");
 
-  const rangeValue = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__range-value"
-  );
+  const rangeValue = createElement(documentRef, "p", "staff-lunch__range-value");
   rangeValue.setAttribute("data-menu-range", "true");
   rangeValue.setAttribute("aria-live", "polite");
 
@@ -419,9 +515,236 @@ export function createStaffLunchPage({
     "staff-lunch__days-section"
   );
   daysSection.setAttribute("aria-label", "روزهای منوی هفتگی");
-
   const daysList = createElement(documentRef, "div", "staff-lunch__days");
   daysList.setAttribute("data-menu-days", "true");
+
+  const summary = createElement(
+    documentRef,
+    "section",
+    "staff-lunch__summary"
+  );
+  summary.setAttribute("aria-labelledby", "staff-lunch-summary-title");
+  summary.dataset.selectionSummary = "true";
+
+  const summaryHeading = createElement(
+    documentRef,
+    "h3",
+    "staff-lunch__summary-title",
+    "خلاصه انتخاب‌های شما"
+  );
+  summaryHeading.id = "staff-lunch-summary-title";
+
+  const summaryStats = createElement(
+    documentRef,
+    "p",
+    "staff-lunch__summary-stats"
+  );
+  summaryStats.dataset.summaryStats = "true";
+  summaryStats.setAttribute("aria-live", "polite");
+
+  const summaryEmpty = createElement(
+    documentRef,
+    "p",
+    "staff-lunch__summary-empty",
+    "هنوز انتخابی انجام نشده است."
+  );
+  summaryEmpty.dataset.summaryEmpty = "true";
+
+  const summaryList = createElement(
+    documentRef,
+    "ul",
+    "staff-lunch__summary-list"
+  );
+  summaryList.dataset.summaryList = "true";
+
+  const submitButton = createElement(
+    documentRef,
+    "button",
+    "staff-lunch__submit-button",
+    "ثبت نمایشی انتخاب‌ها"
+  );
+  submitButton.type = "button";
+  submitButton.dataset.submitSelections = "true";
+  submitButton.disabled = true;
+
+  const submissionMessage = createElement(
+    documentRef,
+    "p",
+    "staff-lunch__submission-message"
+  );
+  submissionMessage.dataset.submissionMessage = "true";
+  submissionMessage.setAttribute("role", "status");
+  submissionMessage.setAttribute("aria-live", "polite");
+  submissionMessage.hidden = true;
+
+  const summaryFootnote = createElement(
+    documentRef,
+    "p",
+    "staff-lunch__summary-footnote",
+    "ثبت این انتخاب‌ها فقط نمایشی است و با بارگذاری مجدد صفحه پاک می‌شود؛ هیچ سفارش واقعی به آشپزخانه ارسال نمی‌شود."
+  );
+
+  summary.append(
+    summaryHeading,
+    summaryStats,
+    summaryEmpty,
+    summaryList,
+    submitButton,
+    submissionMessage,
+    summaryFootnote
+  );
+
+  function getCurrentState(dayId) {
+    return getCurrentSelection(dayId, selectedLunchByDay, selectedDinnerByDay);
+  }
+
+  function hasPendingChanges() {
+    for (const dayId of daysById.keys()) {
+      const current = getCurrentState(dayId);
+      const submitted = submittedSelections.get(dayId) ?? EMPTY_SELECTION;
+      if (!areSelectionsEqual(current, submitted)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getSummaryEntries() {
+    const entries = [];
+
+    for (const day of daysById.values()) {
+      const current = getCurrentState(day.id);
+      const submitted = submittedSelections.get(day.id) ?? EMPTY_SELECTION;
+      const status = getDaySelectionStatus(
+        day,
+        selectedLunchByDay,
+        selectedDinnerByDay,
+        submittedSelections
+      );
+
+      if (hasSelection(current)) {
+        entries.push({
+          day,
+          current,
+          status,
+          cancelled: false
+        });
+      } else if (hasSelection(submitted) && !areSelectionsEqual(current, submitted)) {
+        entries.push({
+          day,
+          current,
+          status,
+          cancelled: true
+        });
+      }
+    }
+
+    return entries;
+  }
+
+  function updateDayStatuses() {
+    daysList.querySelectorAll("[data-menu-day]").forEach((card) => {
+      const day = daysById.get(card.dataset.menuDay);
+      if (!day) {
+        return;
+      }
+
+      const status = getDaySelectionStatus(
+        day,
+        selectedLunchByDay,
+        selectedDinnerByDay,
+        submittedSelections
+      );
+      card.dataset.selectionStatus = status.value;
+      const statusLabel = card.querySelector("[data-day-selection-status]");
+      if (statusLabel) {
+        statusLabel.textContent = status.label;
+      }
+    });
+  }
+
+  function updateSummary() {
+    const entries = getSummaryEntries();
+    const selectedMealCount = entries.reduce((count, entry) => {
+      if (entry.cancelled) {
+        return count;
+      }
+      return count + Number(Boolean(entry.current.lunch)) + Number(entry.current.dinner);
+    }, 0);
+    const selectedDayCount = entries.filter((entry) => !entry.cancelled).length;
+    const cancelledDayCount = entries.filter((entry) => entry.cancelled).length;
+    const numberFormat = new Intl.NumberFormat("fa-IR");
+
+    summaryStats.textContent =
+      `${numberFormat.format(selectedDayCount)} روز دارای انتخاب · ${numberFormat.format(selectedMealCount)} وعده انتخاب‌شده` +
+      (cancelledDayCount
+        ? ` · ${numberFormat.format(cancelledDayCount)} لغو در انتظار ثبت`
+        : "");
+
+    summaryList.replaceChildren();
+    entries.forEach(({ day, current, status, cancelled }) => {
+      const item = createElement(documentRef, "li", "staff-lunch__summary-item");
+      item.dataset.summaryDay = day.id;
+      item.dataset.summaryStatus = status.value;
+
+      const itemTitle = createElement(
+        documentRef,
+        "strong",
+        "staff-lunch__summary-day",
+        formatDay(day.date)
+      );
+      const itemDetails = cancelled
+        ? "لغو انتخاب قبلی؛ برای اعمال این تغییر، ثبت نمایشی را انجام دهید."
+        : [
+            current.lunch ? `ناهار: ${day.meals[current.lunch]}` : "",
+            current.dinner ? `شام: ${day.meals.dinner}` : ""
+          ].filter(Boolean).join(" · ");
+      const itemDescription = createElement(
+        documentRef,
+        "span",
+        "staff-lunch__summary-details",
+        itemDetails
+      );
+      const itemStatus = createElement(
+        documentRef,
+        "span",
+        "staff-lunch__summary-status",
+        status.label
+      );
+
+      item.append(itemTitle, itemDescription, itemStatus);
+      summaryList.append(item);
+    });
+
+    summaryEmpty.hidden = entries.length > 0;
+    summaryList.hidden = entries.length === 0;
+    submitButton.disabled = !hasPendingChanges();
+    updateDayStatuses();
+  }
+
+  function renderActiveWeek() {
+    const activeDays = menuWeeks[activeWeekIndex];
+    daysList.replaceChildren();
+    daysList.dataset.weekIndex = String(activeWeekIndex);
+
+    activeDays.forEach((day) => {
+      const status = getDaySelectionStatus(
+        day,
+        selectedLunchByDay,
+        selectedDinnerByDay,
+        submittedSelections
+      );
+      daysList.append(
+        createMenuDayCard(
+          documentRef,
+          day,
+          selectedLunchByDay.get(day.id) ?? "",
+          selectedDinnerByDay.has(day.id),
+          status
+        )
+      );
+    });
+  }
 
   function updateRange() {
     const activeDays = menuWeeks[activeWeekIndex];
@@ -435,23 +758,6 @@ export function createStaffLunchPage({
     previousButton.disabled = activeWeekIndex === 0;
     nextButton.disabled = activeWeekIndex === menuWeeks.length - 1;
     range.dataset.weekIndex = String(activeWeekIndex);
-  }
-
-  function renderActiveWeek() {
-    const activeDays = menuWeeks[activeWeekIndex];
-    daysList.replaceChildren();
-    daysList.dataset.weekIndex = String(activeWeekIndex);
-
-    activeDays.forEach((day) => {
-      daysList.append(
-        createMenuDayCard(
-          documentRef,
-          day,
-          selectedLunchByDay.get(day.id) ?? "",
-          selectedDinnerByDay.has(day.id)
-        )
-      );
-    });
   }
 
   range.addEventListener("click", (event) => {
@@ -476,17 +782,50 @@ export function createStaffLunchPage({
     renderActiveWeek();
   });
 
+  submitButton.addEventListener("click", () => {
+    if (!hasPendingChanges()) {
+      return;
+    }
+
+    submittedSelections.clear();
+    for (const dayId of daysById.keys()) {
+      const current = getCurrentState(dayId);
+      submittedSelections.set(dayId, Object.freeze({ ...current }));
+    }
+
+    const currentMealCount = Array.from(submittedSelections.values()).reduce(
+      (count, selection) =>
+        count + Number(Boolean(selection.lunch)) + Number(selection.dinner),
+      0
+    );
+
+    submissionMessage.textContent = currentMealCount
+      ? `ثبت نمایشی ${new Intl.NumberFormat("fa-IR").format(currentMealCount)} وعده با موفقیت انجام شد. این ثبت فقط در همین پیش‌نمایش نگهداری می‌شود.`
+      : "لغو انتخاب‌های قبلی به‌صورت نمایشی ثبت شد. این تغییر فقط در همین پیش‌نمایش نگهداری می‌شود.";
+    submissionMessage.hidden = false;
+    updateSummary();
+  });
+
   initializeMealSelection(
     daysList,
     daysById,
     selectedLunchByDay,
-    selectedDinnerByDay
+    selectedDinnerByDay,
+    () => {
+      if (!submissionMessage.hidden && hasPendingChanges()) {
+        submissionMessage.textContent =
+          "پس از آخرین ثبت، تغییرات تازه‌ای وجود دارد که هنوز ثبت نمایشی نشده‌اند.";
+      }
+      updateSummary();
+    }
   );
+
   updateRange();
   renderActiveWeek();
+  updateSummary();
 
   daysSection.append(daysList);
-  page.append(header, range, notice, daysSection);
+  page.append(header, range, notice, daysSection, summary);
 
   return page;
 }

@@ -1,10 +1,11 @@
 /**
  * نقطه ورود برنامه نمایشی ISACO
  * داده نمونه کاربر را به قالب مشترک می‌دهد تا در هدر مرکزی نمایش داده شود.
+ * محتوای پیش‌فرض صفحه عمداً تعیین نشده و محل بارگذاری آن در ماژول قالب آماده است.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.9.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.9.0";
+import { demoUser } from "../data/demo-user.js?v=1.10.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.10.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";

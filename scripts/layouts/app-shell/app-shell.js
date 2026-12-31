@@ -1,8 +1,9 @@
 /**
  * قالب مستقل صفحات داخلی سامانه ISACO
  *
- * ساختار مشترک، نمایش داده کاربر و نوار پنج‌گزینه‌ای را مدیریت می‌کند.
- * نمادهای هدر تزئینی و گزینه‌های نوار پایین تا زمان پیاده‌سازی ناوبری
+ * ساختار مشترک، نمایش داده کاربر، محل بارگذاری محتوای صفحه
+ * و نوار پنج‌گزینه‌ای را مدیریت می‌کند.
+ * نمادهای هدر و گزینه‌های نوار پایین تا زمان پیاده‌سازی ناوبری
  * صرفاً نمایشی هستند.
  */
 
@@ -191,9 +192,61 @@ function createBottomNavigation(documentRef) {
   return navigation;
 }
 
+function createPageContentArea(documentRef, pageContent) {
+  const content = createElement(
+    documentRef,
+    "section",
+    "app-shell__content"
+  );
+  content.setAttribute("aria-label", "محتوای صفحه داخلی");
+  content.setAttribute("data-shell-content", "true");
+
+  const outlet = createElement(
+    documentRef,
+    "div",
+    "app-shell__content-outlet"
+  );
+  outlet.setAttribute("data-shell-content-outlet", "true");
+
+  if (pageContent === null || pageContent === undefined) {
+    const placeholder = createElement(
+      documentRef,
+      "div",
+      "app-shell__content-placeholder"
+    );
+    placeholder.setAttribute("data-shell-content-placeholder", "true");
+    placeholder.textContent =
+      "محتوای صفحه انتخاب‌شده در این قسمت نمایش داده می‌شود.";
+    outlet.append(placeholder);
+  } else {
+    const isSupportedNode =
+      pageContent.nodeType === 1 || pageContent.nodeType === 11;
+
+    if (
+      !isSupportedNode ||
+      pageContent.ownerDocument !== documentRef
+    ) {
+      throw new TypeError(
+        "محتوای صفحه باید یک عنصر یا قطعه DOM متعلق به همان سند باشد."
+      );
+    }
+
+    outlet.append(pageContent);
+  }
+
+  content.append(outlet);
+  return content;
+}
+
+/**
+ * قالب مشترک را می‌سازد.
+ * pageContent اختیاری است و باید یک عنصر یا DocumentFragment متعلق
+ * به documentRef باشد؛ در صورت نبود آن، پیام جایگزین پیش‌نمایش نمایش داده می‌شود.
+ */
 export function createAppShell({
   documentRef = document,
-  displayName
+  displayName,
+  pageContent = null
 } = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function") {
     throw new TypeError("برای ساخت قالب مشترک، یک سند معتبر لازم است.");
@@ -255,22 +308,7 @@ export function createAppShell({
   headerGrid.append(headerStart, headerCenter, headerEnd);
   header.append(headerGrid);
 
-  const content = createElement(
-    documentRef,
-    "section",
-    "app-shell__content"
-  );
-  content.setAttribute("aria-label", "محتوای صفحه داخلی");
-  content.setAttribute("data-shell-content", "true");
-
-  const contentPlaceholder = createElement(
-    documentRef,
-    "div",
-    "app-shell__content-placeholder"
-  );
-  contentPlaceholder.textContent = "محل نمایش محتوای صفحات داخلی";
-  content.append(contentPlaceholder);
-
+  const content = createPageContentArea(documentRef, pageContent);
   const bottomNavigation = createBottomNavigation(documentRef);
 
   shell.append(header, content, bottomNavigation);

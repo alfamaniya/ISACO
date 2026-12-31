@@ -1,0 +1,48 @@
+name: Playwright login tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "scripts/**"
+      - "styles/**"
+      - "tests/**"
+      - "package.json"
+      - "playwright.config.js"
+      - ".github/workflows/playwright.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "scripts/**"
+      - "styles/**"
+      - "tests/**"
+      - "package.json"
+      - "playwright.config.js"
+      - ".github/workflows/playwright.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  login-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد مخزن
+        uses: actions/checkout@v4
+
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: نصب وابستگی‌های آزمون
+        run: npm install --no-audit --no-fund
+
+      - name: نصب Chromium برای Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: اجرای آزمون‌های ورود
+        run: npm run test:e2e

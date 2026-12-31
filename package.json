@@ -1,0 +1,12 @@
+{
+  "name": "isaco-demo",
+  "version": "1.19.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0"
+  }
+}

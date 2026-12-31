@@ -103,7 +103,7 @@ function createNavigationIcon(documentRef, iconName) {
       "M12 9c-1.5-1.5 1.5-2.5 0-4",
       "M16 9c-1.5-1.5 1.5-2.5 0-4"
     ],
-    cooperative: [
+    basket: [
       "M4 10h16l-1.4 10H5.4L4 10Z",
       "M8 10l2-5h4l2 5",
       "M8 14v3",

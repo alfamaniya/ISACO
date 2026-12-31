@@ -425,6 +425,10 @@ test("چیدمان خلاصه و ناوبری در موبایل واکنش‌گ�
   );
   await expect(next).toBeDisabled();
 
+  await lunch.locator(
+    '[data-menu-day="2027-01-02"] [data-meal-select][data-meal-key="main"]'
+  ).check();
+
   const layout = await page.evaluate(() => ({
     viewport: window.innerWidth,
     document: document.documentElement.scrollWidth,

@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.4.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.4.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.4.0">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.4.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.4.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.4.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.4.0">
+    <meta name="application-version" content="1.5.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.5.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.5.0">
     <title>ورود | سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
@@ -76,19 +77,28 @@
           </footer>
         </section>
 
-        <aside class="panel panel--brand" id="login-preview-note" aria-label="وضعیت پیاده‌سازی">
-          <p class="panel__content">
-            این صفحه، پیش‌نمایش طراحی واقعی ورود سامانه است. اعتبارسنجی، نمایش و مخفی‌سازی رمز و ورود موفق
-            در مرحله اختصاصی صفحه ورود فعال می‌شوند؛ در وضعیت فعلی دکمه ورود عمداً غیرفعال است.
-          </p>
+        <aside
+          class="status-message status-message--info"
+          id="login-preview-note"
+          role="status"
+          aria-label="اطلاع‌رسانی وضعیت پیش‌نمایش"
+        >
+          <span class="status-message__marker" aria-hidden="true">i</span>
+          <div class="status-message__content">
+            <p class="status-message__title">نسخه نمایشی سامانه</p>
+            <p class="status-message__text">
+              این صفحه، پیش‌نمایش طراحی ورود سامانه است. اعتبارسنجی، نمایش و مخفی‌سازی رمز و ورود موفق
+              در مرحله اختصاصی صفحه ورود فعال می‌شوند؛ در وضعیت فعلی دکمه ورود عمداً غیرفعال است.
+            </p>
+          </div>
         </aside>
 
         <footer class="login-preview__footer">
-          <span>نسخه نمایشی سامانه رفاهی کارکنان ایساکو</span>
-          <span dir="ltr">v1.4.0</span>
+          <span>سامانه رفاهی کارکنان ایساکو</span>
+          <span dir="ltr">v1.5.0</span>
         </footer>
       </div>
     </main>
-    <script type="module" src="./scripts/app/main.js?v=1.4.0"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.5.0"></script>
   </body>
 </html>

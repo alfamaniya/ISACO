@@ -1,0 +1,98 @@
+/*
+ * ISACO — Reusable status message component
+ * پیام‌های موفقیت، هشدار، خطا و اطلاع‌رسانی با نشانگر دیداری مکمل.
+ * تمام رنگ‌ها از توکن‌های معنایی styles/tokens/colors.css دریافت می‌شوند.
+ */
+
+.status-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.status-message__marker {
+  display: grid;
+  flex: 0 0 1.65rem;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.status-message__content {
+  min-width: 0;
+}
+
+.status-message__title {
+  margin: 0 0 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.status-message__text {
+  margin: 0;
+  font-size: 0.825rem;
+  line-height: 1.8;
+}
+
+.status-message--success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
+
+.status-message--warning {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
+.status-message--error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-background);
+  color: var(--color-danger-text);
+}
+
+.status-message--info {
+  border-color: var(--color-info-border);
+  background: var(--color-info-background);
+  color: var(--color-info-text);
+}
+
+.status-message--success .status-message__marker {
+  background: var(--color-success-background);
+}
+
+.status-message--warning .status-message__marker {
+  background: var(--color-warning-background);
+}
+
+.status-message--error .status-message__marker {
+  background: var(--color-danger-background);
+}
+
+.status-message--info .status-message__marker {
+  background: var(--color-info-background);
+}
+
+@media (max-width: 480px) {
+  .status-message {
+    padding: 0.8rem 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-message {
+    scroll-behavior: auto;
+  }
+}

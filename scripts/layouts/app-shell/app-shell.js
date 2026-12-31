@@ -3,8 +3,7 @@
  *
  * ساختار مشترک، نمایش داده کاربر، محل بارگذاری محتوای صفحه
  * و نوار پنج‌گزینه‌ای را مدیریت می‌کند.
- * نمادهای هدر و گزینه‌های نوار پایین تا زمان پیاده‌سازی ناوبری
- * صرفاً نمایشی هستند.
+ * گزینه فعال به‌صورت اختیاری به قالب داده می‌شود.
  */
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -140,7 +139,7 @@ function createNavigationIcon(documentRef, iconName) {
   return icon;
 }
 
-function createBottomNavigation(documentRef) {
+function createBottomNavigation(documentRef, activeDestination = null) {
   const navigation = createElement(
     documentRef,
     "nav",
@@ -160,14 +159,28 @@ function createBottomNavigation(documentRef) {
   list.setAttribute("data-shell-navigation-list", "true");
 
   NAVIGATION_ITEMS.forEach((item) => {
+    const isActive = item.id === activeDestination;
+    const classNames = ["app-shell__nav-item"];
+
+    if (item.id === "staff-profile") {
+      classNames.push("app-shell__nav-item--profile");
+    }
+
+    if (isActive) {
+      classNames.push("app-shell__nav-item--active");
+    }
+
     const navigationItem = createElement(
       documentRef,
       "li",
-      item.id === "staff-profile"
-        ? "app-shell__nav-item app-shell__nav-item--profile"
-        : "app-shell__nav-item"
+      classNames.join(" ")
     );
     navigationItem.setAttribute("data-shell-destination", item.id);
+
+    if (isActive) {
+      navigationItem.setAttribute("aria-current", "page");
+      navigationItem.setAttribute("data-shell-active", "true");
+    }
 
     const iconWrapper = createElement(
       documentRef,
@@ -241,12 +254,15 @@ function createPageContentArea(documentRef, pageContent) {
 /**
  * قالب مشترک را می‌سازد.
  * pageContent اختیاری است و باید یک عنصر یا DocumentFragment متعلق
- * به documentRef باشد؛ در صورت نبود آن، پیام جایگزین پیش‌نمایش نمایش داده می‌شود.
+ * به documentRef باشد.
+ * activeDestination نیز اختیاری است و فقط وضعیت بصری مقصد را مشخص می‌کند؛
+ * هیچ رفتار ناوبری یا صفحه پیش‌فرضی در این ماژول تعریف نمی‌شود.
  */
 export function createAppShell({
   documentRef = document,
   displayName,
-  pageContent = null
+  pageContent = null,
+  activeDestination = null
 } = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function") {
     throw new TypeError("برای ساخت قالب مشترک، یک سند معتبر لازم است.");
@@ -254,6 +270,13 @@ export function createAppShell({
 
   if (typeof displayName !== "string" || !displayName.trim()) {
     throw new TypeError("نام نمایشی کاربر باید به قالب مشترک داده شود.");
+  }
+
+  if (
+    activeDestination !== null &&
+    !NAVIGATION_ITEMS.some((item) => item.id === activeDestination)
+  ) {
+    throw new TypeError("مقصد فعال باید یکی از پنج مقصد تعریف‌شده باشد.");
   }
 
   const shell = createElement(documentRef, "section", "app-shell");
@@ -309,7 +332,10 @@ export function createAppShell({
   header.append(headerGrid);
 
   const content = createPageContentArea(documentRef, pageContent);
-  const bottomNavigation = createBottomNavigation(documentRef);
+  const bottomNavigation = createBottomNavigation(
+    documentRef,
+    activeDestination
+  );
 
   shell.append(header, content, bottomNavigation);
 

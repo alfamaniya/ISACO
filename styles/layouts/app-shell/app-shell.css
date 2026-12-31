@@ -177,6 +177,7 @@
   justify-items: center;
   gap: 0.2rem;
   padding: 0.25rem 0.1rem;
+  border: 1px solid transparent;
   border-radius: 0.7rem;
   color: var(--color-text-secondary);
   text-align: center;
@@ -190,6 +191,7 @@
   border-radius: 0.65rem;
   background: var(--color-surface-muted);
   color: var(--color-primary);
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .app-shell__nav-icon svg {
@@ -210,8 +212,22 @@
 }
 
 .app-shell__nav-item--profile .app-shell__nav-label {
-  color: var(--color-primary);
   font-weight: 700;
+}
+
+.app-shell__nav-item--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.app-shell__nav-item--active .app-shell__nav-icon {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.app-shell__nav-item--active .app-shell__nav-label {
+  color: var(--color-primary);
+  font-weight: 800;
 }
 
 .app-shell__bottom-nav[data-shell-bottom-nav] {

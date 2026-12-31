@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.10.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.10.0">
-    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.10.0">
+    <meta name="application-version" content="1.11.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.11.0">
+    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.11.0">
     <title>پیش‌نمایش سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
@@ -97,20 +97,21 @@
 
           <footer class="login-preview__footer">
             <span>سامانه رفاهی کارکنان ایساکو</span>
-            <span dir="ltr">v1.10.0</span>
+            <span dir="ltr">v1.11.0</span>
           </footer>
         </div>
       </section>
 
       <section class="app-shell-preview" aria-labelledby="app-shell-preview-title">
         <header class="app-shell-preview__intro">
-          <p class="app-shell-preview__eyebrow">مرحله R3.5 · محل محتوای مرکزی</p>
+          <p class="app-shell-preview__eyebrow">مرحله R3.6 · تشخیص بصری مقصد فعال</p>
           <h2 class="app-shell-preview__title" id="app-shell-preview-title">
             قالب مشترک صفحات داخلی
           </h2>
           <p class="app-shell-preview__description">
-            هدر و نوار پنج‌گزینه‌ای ثابت هستند و محتوای هر صفحه در فضای مستقل میان آن‌ها
-            بارگذاری می‌شود. صفحه پیش‌فرض هنوز تعیین نشده است.
+            وضعیت فعال در نوار پایین با زمینه، حاشیه و رنگ متمایز نمایش داده می‌شود.
+            در این پیش‌نمایش «مشخصات پرسنل» فقط به‌عنوان نمونه بصری انتخاب شده است؛
+            صفحه پیش‌فرض پس از ورود هنوز تعیین نشده است.
           </p>
         </header>
 
@@ -121,15 +122,15 @@
           <div class="status-message__content">
             <p class="status-message__title">وضعیت این مرحله</p>
             <p class="status-message__text">
-              محل بارگذاری محتوای صفحه در ماژول قالب آماده شده است و می‌تواند یک عنصر صفحه را دریافت کند.
-              تا زمان تعیین صفحه پیش‌فرض، پیام راهنمای نمایشی در این محل دیده می‌شود.
-              ناوبری و تشخیص مقصد فعال هنوز در مراحل بعدی پیاده‌سازی می‌شوند؛ ورود همچنان غیرفعال است.
+              قالب اکنون می‌تواند یکی از پنج مقصد را با نشانگر aria-current و ظاهر متمایز مشخص کند.
+              این تغییر صرفاً وضعیت بصری را پیاده‌سازی می‌کند؛ گزینه‌ها هنوز غیرتعاملی هستند و
+              جابه‌جایی واقعی میان صفحات یا ورود به سامانه فعال نشده است.
             </p>
           </div>
         </aside>
       </section>
     </main>
 
-    <script type="module" src="./scripts/app/main.js?v=1.10.0"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.11.0"></script>
   </body>
 </html>

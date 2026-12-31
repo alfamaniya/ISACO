@@ -1,14 +1,14 @@
 /**
  * نقطه ورود برنامه نمایشی ISACO
- * داده نمونه کاربر را به قالب مشترک می‌دهد تا در هدر مرکزی نمایش داده شود.
- * محتوای پیش‌فرض صفحه عمداً تعیین نشده و محل بارگذاری آن در ماژول قالب آماده است.
+ * داده نمونه کاربر و وضعیت انتخاب‌شده صرفاً برای پیش‌نمایش به قالب مشترک داده می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.10.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.10.0";
+import { demoUser } from "../data/demo-user.js?v=1.11.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.11.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
+const PREVIEW_ACTIVE_DESTINATION = "staff-profile";
 
 function initializeApplication() {
   const appRoot = document.getElementById(APP_ROOT_ID);
@@ -28,7 +28,8 @@ function initializeApplication() {
   shellPreview.replaceChildren(
     createAppShell({
       documentRef: document,
-      displayName: demoUser.displayName
+      displayName: demoUser.displayName,
+      activeDestination: PREVIEW_ACTIVE_DESTINATION
     })
   );
   shellPreview.dataset.appShellInitialized = "true";

@@ -418,8 +418,11 @@ test("چیدمان خلاصه و ناوبری در موبایل واکنش‌گ�
   await expect(next).toBeFocused();
 
   await next.click();
-  await next.click();
   await expect(lunch.locator("[data-menu-day]")).toHaveCount(7);
+  await expect(lunch.locator("[data-menu-day]").first()).toHaveAttribute(
+    "data-menu-date",
+    "2027-01-02"
+  );
   await expect(next).toBeDisabled();
 
   const layout = await page.evaluate(() => ({

@@ -3,102 +3,132 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.5.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.5.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.5.0">
-    <title>ورود | سامانه رفاهی کارکنان ایساکو</title>
+    <meta name="application-version" content="1.6.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.6.0">
+    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.6.0">
+    <title>پیش‌نمایش سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
-    <main id="app" class="login-preview" aria-label="پیش‌نمایش صفحه ورود سامانه رفاهی ایساکو">
-      <div class="login-preview__shell">
-        <header class="login-preview__brand">
-          <div class="login-preview__logo" aria-hidden="true">ISACO</div>
-          <p class="login-preview__eyebrow">سامانه رفاهی کارکنان</p>
-          <h1 class="login-preview__title">سامانه رفاهی ایساکو</h1>
-          <p class="login-preview__subtitle">برای ادامه، وارد حساب کاربری خود شوید.</p>
-        </header>
-
-        <section class="card card--accent login-preview__card" aria-labelledby="login-card-title">
-          <header class="card__header login-preview__card-header">
-            <h2 id="login-card-title">ورود به سامانه</h2>
-            <p>اطلاعات کاربری خود را وارد کنید.</p>
+    <main id="app" class="system-preview" aria-label="پیش‌نمایش یکپارچه سامانه رفاهی ایساکو">
+      <section class="login-preview" aria-label="پیش‌نمایش صفحه ورود سامانه رفاهی ایساکو">
+        <div class="login-preview__shell">
+          <header class="login-preview__brand">
+            <div class="login-preview__logo" aria-hidden="true">ISACO</div>
+            <p class="login-preview__eyebrow">سامانه رفاهی کارکنان</p>
+            <h1 class="login-preview__title">سامانه رفاهی ایساکو</h1>
+            <p class="login-preview__subtitle">برای ادامه، وارد حساب کاربری خود شوید.</p>
           </header>
 
-          <div class="card__body">
-            <form class="login-preview__form" aria-describedby="login-preview-note">
-              <div class="form-field">
-                <label class="form-field__label" for="login-username">نام کاربری</label>
-                <input
-                  class="form-field__control"
-                  id="login-username"
-                  name="username"
-                  type="text"
-                  placeholder="کد ملی"
-                  autocomplete="username"
-                >
-              </div>
+          <section class="card card--accent login-preview__card" aria-labelledby="login-card-title">
+            <header class="card__header login-preview__card-header">
+              <h2 id="login-card-title">ورود به سامانه</h2>
+              <p>اطلاعات کاربری خود را وارد کنید.</p>
+            </header>
 
-              <div class="form-field">
-                <label class="form-field__label" for="login-password">رمز عبور</label>
-                <div class="login-preview__password-row">
+            <div class="card__body">
+              <form class="login-preview__form" aria-describedby="login-preview-note">
+                <div class="form-field">
+                  <label class="form-field__label" for="login-username">نام کاربری</label>
                   <input
                     class="form-field__control"
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    placeholder="شناسنامه به اضافه شماره کارت"
-                    autocomplete="current-password"
+                    id="login-username"
+                    name="username"
+                    type="text"
+                    placeholder="کد ملی"
+                    autocomplete="username"
                   >
-                  <button
-                    class="button button--outline login-preview__password-toggle"
-                    type="button"
-                    disabled
-                    aria-label="نمایش یا مخفی‌سازی رمز عبور؛ هنوز فعال نشده است"
-                  >◉</button>
                 </div>
-              </div>
 
-              <div class="login-preview__actions">
-                <button class="button button--primary button--block" type="submit" disabled>
-                  ورود به سامانه
-                </button>
-                <a class="login-preview__forgot" href="#login-preview-note">بازیابی رمز عبور</a>
-              </div>
-            </form>
-          </div>
+                <div class="form-field">
+                  <label class="form-field__label" for="login-password">رمز عبور</label>
+                  <div class="login-preview__password-row">
+                    <input
+                      class="form-field__control"
+                      id="login-password"
+                      name="password"
+                      type="password"
+                      placeholder="شناسنامه به اضافه شماره کارت"
+                      autocomplete="current-password"
+                    >
+                    <button
+                      class="button button--outline login-preview__password-toggle"
+                      type="button"
+                      disabled
+                      aria-label="نمایش یا مخفی‌سازی رمز عبور؛ هنوز فعال نشده است"
+                    >◉</button>
+                  </div>
+                </div>
 
-          <footer class="card__footer login-preview__card-footer">
-            <p>اطلاعات ورود نمایشی: نام کاربری <strong>۱</strong> و رمز عبور <strong>۱</strong>.</p>
+                <div class="login-preview__actions">
+                  <button class="button button--primary button--block" type="submit" disabled>
+                    ورود به سامانه
+                  </button>
+                  <a class="login-preview__forgot" href="#login-preview-note">بازیابی رمز عبور</a>
+                </div>
+              </form>
+            </div>
+
+            <footer class="card__footer login-preview__card-footer">
+              <p>اطلاعات ورود نمایشی: نام کاربری <strong>۱</strong> و رمز عبور <strong>۱</strong>.</p>
+            </footer>
+          </section>
+
+          <aside
+            class="status-message status-message--info"
+            id="login-preview-note"
+            role="status"
+            aria-label="اطلاع‌رسانی وضعیت پیش‌نمایش"
+          >
+            <span class="status-message__marker" aria-hidden="true">i</span>
+            <div class="status-message__content">
+              <p class="status-message__title">نسخه نمایشی سامانه</p>
+              <p class="status-message__text">
+                این صفحه، پیش‌نمایش طراحی ورود سامانه است. اعتبارسنجی، نمایش و مخفی‌سازی رمز و ورود موفق
+                در مرحله اختصاصی صفحه ورود فعال می‌شوند؛ در وضعیت فعلی دکمه ورود عمداً غیرفعال است.
+              </p>
+            </div>
+          </aside>
+
+          <footer class="login-preview__footer">
+            <span>سامانه رفاهی کارکنان ایساکو</span>
+            <span dir="ltr">v1.6.0</span>
           </footer>
-        </section>
+        </div>
+      </section>
 
-        <aside
-          class="status-message status-message--info"
-          id="login-preview-note"
-          role="status"
-          aria-label="اطلاع‌رسانی وضعیت پیش‌نمایش"
-        >
+      <section class="app-shell-preview" aria-labelledby="app-shell-preview-title">
+        <header class="app-shell-preview__intro">
+          <p class="app-shell-preview__eyebrow">مرحله R3.1 · ساختار پایه</p>
+          <h2 class="app-shell-preview__title" id="app-shell-preview-title">
+            قالب مشترک صفحات داخلی
+          </h2>
+          <p class="app-shell-preview__description">
+            پیش‌نمایش ماژول واقعی قالب شامل جایگاه هدر، فضای محتوای صفحه و ناحیه نوار پایین.
+            جزئیات و عملکرد این نواحی در مراحل بعدی تکمیل می‌شوند.
+          </p>
+        </header>
+
+        <div data-app-shell-preview></div>
+
+        <aside class="status-message status-message--info" aria-label="محدوده فعلی قالب">
           <span class="status-message__marker" aria-hidden="true">i</span>
           <div class="status-message__content">
-            <p class="status-message__title">نسخه نمایشی سامانه</p>
+            <p class="status-message__title">وضعیت این مرحله</p>
             <p class="status-message__text">
-              این صفحه، پیش‌نمایش طراحی ورود سامانه است. اعتبارسنجی، نمایش و مخفی‌سازی رمز و ورود موفق
-              در مرحله اختصاصی صفحه ورود فعال می‌شوند؛ در وضعیت فعلی دکمه ورود عمداً غیرفعال است.
+              نام کاربر، آیکون‌های هدر، پنج مقصد نوار پایین و جابه‌جایی بین صفحات هنوز فعال نشده‌اند
+              و در وظایف بعدی پیاده‌سازی خواهند شد.
             </p>
           </div>
         </aside>
-
-        <footer class="login-preview__footer">
-          <span>سامانه رفاهی کارکنان ایساکو</span>
-          <span dir="ltr">v1.5.0</span>
-        </footer>
-      </div>
+      </section>
     </main>
-    <script type="module" src="./scripts/app/main.js?v=1.5.0"></script>
+
+    <script type="module" src="./scripts/app/main.js?v=1.6.0"></script>
   </body>
 </html>

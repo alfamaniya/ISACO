@@ -1,0 +1,145 @@
+/*
+ * ISACO — Shared internal application shell
+ * چیدمان قالب مشترک برای صفحات داخلی و پیش‌نمایش مرحله R3.1.
+ * تمام رنگ‌ها از توکن‌های مرکزی دریافت می‌شوند.
+ */
+
+#app.system-preview {
+  display: block;
+  padding: 0;
+}
+
+.app-shell-preview {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.app-shell-preview__intro {
+  display: grid;
+  gap: 0.4rem;
+  margin-block-end: 1rem;
+  text-align: start;
+}
+
+.app-shell-preview__eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.app-shell-preview__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.6;
+}
+
+.app-shell-preview__description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 29rem;
+  grid-template-rows: auto minmax(15rem, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.app-shell__header {
+  display: grid;
+  min-height: 4.5rem;
+  align-items: center;
+  padding-inline: clamp(0.85rem, 2vw, 1.5rem);
+  border-block-end: 1px solid var(--color-divider);
+  background: var(--color-surface);
+}
+
+.app-shell__header-grid {
+  display: grid;
+  grid-template-columns: minmax(3rem, 1fr) minmax(0, 2fr) minmax(3rem, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-shell__header-slot {
+  display: grid;
+  min-width: 0;
+  min-height: 2.5rem;
+  place-items: center;
+}
+
+.app-shell__content {
+  display: grid;
+  min-width: 0;
+  min-height: 15rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--color-background);
+}
+
+.app-shell__content-placeholder {
+  display: grid;
+  width: min(100%, 34rem);
+  min-height: 9rem;
+  align-self: center;
+  justify-self: center;
+  place-items: center;
+  padding: 1.25rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.85rem;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  text-align: center;
+  line-height: 1.8;
+}
+
+.app-shell__bottom-nav {
+  display: grid;
+  min-height: 4.75rem;
+  place-items: center;
+  padding: 0.6rem 1rem;
+  border-block-start: 1px solid var(--color-divider);
+  background: var(--color-surface);
+}
+
+.app-shell__nav-placeholder {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .app-shell-preview {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .app-shell {
+    min-height: 25rem;
+    border-radius: 0.8rem;
+  }
+
+  .app-shell__header {
+    min-height: 4rem;
+    padding-inline: 0.75rem;
+  }
+
+  .app-shell__header-grid {
+    grid-template-columns: minmax(2.5rem, 1fr) minmax(0, 2fr) minmax(2.5rem, 1fr);
+    gap: 0.35rem;
+  }
+
+  .app-shell__content {
+    min-height: 13rem;
+    padding: 1rem;
+  }
+
+  .app-shell__bottom-nav {
+    min-height: 4.25rem;
+  }
+}

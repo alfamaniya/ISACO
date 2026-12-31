@@ -1,11 +1,11 @@
 /*
  * ISACO — Login screen preview layout
- * چیدمان صفحه ورود برای پیش‌نمایش واقعی رابط سامانه.
+ * صفحه ورود در ابتدای پیش‌نمایش یکپارچه سامانه.
  * مؤلفه‌های عمومی کارت، پنل، دکمه و فیلد از فایل‌های مشترک دریافت می‌شوند.
  * همه رنگ‌ها از توکن‌های مرکزی می‌آیند؛ رفتار ورود در مرحله مستقل خود پیاده‌سازی می‌شود.
  */
 
-#app.login-preview {
+.login-preview {
   display: grid;
   min-height: 100vh;
   min-height: 100dvh;
@@ -154,7 +154,7 @@
 }
 
 @media (max-width: 480px) {
-  #app.login-preview {
+  .login-preview {
     padding: 1rem;
   }
 

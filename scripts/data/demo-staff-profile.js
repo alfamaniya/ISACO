@@ -69,5 +69,64 @@ export const demoStaffProfile = Object.freeze({
       sensitive: true
     }),
     Object.freeze({ label: "نام صاحب حساب", value: "علیرضا ممقانیان (نمونه)" })
-  ])
+  ]),
+  compensation: Object.freeze({
+    currency: "تومان",
+    periods: Object.freeze([
+      Object.freeze({
+        id: "1405-09",
+        label: "آذر ۱۴۰۵",
+        paymentDate: "۱۴۰۵/۰۹/۳۰",
+        earnings: Object.freeze([
+          Object.freeze({ label: "حقوق پایه", amount: 24500000 }),
+          Object.freeze({ label: "مزایای مستمر", amount: 5200000 }),
+          Object.freeze({ label: "مزایای غیرمستمر", amount: 2100000 }),
+          Object.freeze({ label: "اضافه‌کار", amount: 3000000 }),
+          Object.freeze({ label: "سایر پرداختی‌ها", amount: 850000 })
+        ]),
+        deductions: Object.freeze([
+          Object.freeze({ label: "بیمه", amount: 2450000 }),
+          Object.freeze({ label: "مالیات", amount: 1350000 }),
+          Object.freeze({ label: "قسط وام", amount: 1000000 }),
+          Object.freeze({ label: "سایر کسورات", amount: 250000 })
+        ])
+      }),
+      Object.freeze({
+        id: "1405-08",
+        label: "آبان ۱۴۰۵",
+        paymentDate: "۱۴۰۵/۰۸/۳۰",
+        earnings: Object.freeze([
+          Object.freeze({ label: "حقوق پایه", amount: 24500000 }),
+          Object.freeze({ label: "مزایای مستمر", amount: 5200000 }),
+          Object.freeze({ label: "مزایای غیرمستمر", amount: 1800000 }),
+          Object.freeze({ label: "اضافه‌کار", amount: 2600000 }),
+          Object.freeze({ label: "سایر پرداختی‌ها", amount: 500000 })
+        ]),
+        deductions: Object.freeze([
+          Object.freeze({ label: "بیمه", amount: 2450000 }),
+          Object.freeze({ label: "مالیات", amount: 1240000 }),
+          Object.freeze({ label: "قسط وام", amount: 1000000 }),
+          Object.freeze({ label: "سایر کسورات", amount: 200000 })
+        ])
+      }),
+      Object.freeze({
+        id: "1405-07",
+        label: "مهر ۱۴۰۵",
+        paymentDate: "۱۴۰۵/۰۷/۳۰",
+        earnings: Object.freeze([
+          Object.freeze({ label: "حقوق پایه", amount: 24500000 }),
+          Object.freeze({ label: "مزایای مستمر", amount: 5000000 }),
+          Object.freeze({ label: "مزایای غیرمستمر", amount: 1500000 }),
+          Object.freeze({ label: "اضافه‌کار", amount: 2200000 }),
+          Object.freeze({ label: "سایر پرداختی‌ها", amount: 700000 })
+        ]),
+        deductions: Object.freeze([
+          Object.freeze({ label: "بیمه", amount: 2450000 }),
+          Object.freeze({ label: "مالیات", amount: 1100000 }),
+          Object.freeze({ label: "قسط وام", amount: 1000000 }),
+          Object.freeze({ label: "سایر کسورات", amount: 150000 })
+        ])
+      })
+    ])
+  })
 });

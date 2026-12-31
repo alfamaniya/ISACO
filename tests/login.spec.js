@@ -69,6 +69,30 @@ for (const scenario of successScenarios) {
   });
 }
 
+test("نوار پنج‌گزینه‌ای در بالای صفحه ثابت می‌ماند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const navigation = page.locator("[data-shell-bottom-nav]");
+  await expect(navigation).toBeVisible();
+  await expect(navigation.locator("[data-shell-destination]")).toHaveCount(5);
+  await expect.poll(() =>
+    navigation.evaluate((element) => getComputedStyle(element).position)
+  ).toBe("sticky");
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect.poll(async () => (await navigation.boundingBox())?.y ?? 999)
+    .toBeLessThanOrEqual(1);
+
+  expect(errors, "خطای JavaScript نباید هنگام پیمایش رخ دهد.").toEqual([]);
+});
+
 const invalidCredentialScenarios = [
   { name: "نام کاربری نادرست", username: "2", password: "1" },
   { name: "رمز عبور نادرست", username: "1", password: "2" }

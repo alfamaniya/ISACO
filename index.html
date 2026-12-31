@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.15.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.15.0">
-    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.15.0">
+    <meta name="application-version" content="1.16.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.16.0">
+    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.16.0">
     <title>پیش‌نمایش سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
@@ -97,47 +97,49 @@
             <div class="status-message__content">
               <p class="status-message__title" id="login-preview-note-title">نسخه نمایشی سامانه</p>
               <p class="status-message__text" id="login-preview-note-text">
-                کنترل فیلدهای خالی و اعتبارنامه نمایشی انجام می‌شود؛ انتقال به بخش داخلی در مرحله بعد انجام خواهد شد.
+                ورود نمایشی با اعتبارنامه ثابت بررسی می‌شود؛ پس از ورود صحیح، قالب داخلی سامانه نمایش داده خواهد شد.
               </p>
             </div>
           </aside>
 
           <footer class="login-preview__footer">
             <span>سامانه رفاهی کارکنان ایساکو</span>
-            <span dir="ltr">v1.15.0</span>
+            <span dir="ltr">v1.16.0</span>
           </footer>
         </div>
       </section>
 
-      <section class="app-shell-preview" aria-labelledby="app-shell-preview-title">
+      <section
+        class="app-shell-preview"
+        aria-labelledby="app-shell-preview-title"
+        hidden
+      >
         <header class="app-shell-preview__intro">
-          <p class="app-shell-preview__eyebrow">مرحله R3.6 · تشخیص بصری مقصد فعال</p>
+          <p class="app-shell-preview__eyebrow">مرحله R4.8 · ورود موفق به قالب مشترک</p>
           <h2 class="app-shell-preview__title" id="app-shell-preview-title">
-            قالب مشترک صفحات داخلی
+            صفحه داخلی سامانه
           </h2>
           <p class="app-shell-preview__description">
-            وضعیت فعال در نوار پایین با زمینه، حاشیه و رنگ متمایز نمایش داده می‌شود.
-            «مشخصات پرسنل» به‌عنوان مقصد اولیه پس از ورود موفق انتخاب شده است؛
-            اتصال اجرایی ورود به این مقصد در مرحله R4.8 انجام می‌شود.
+            پس از پذیرش اعتبارنامه نمایشی، صفحه ورود کنار می‌رود و قالب مشترک با مقصد
+            «مشخصات پرسنل» در حالت فعال نمایش داده می‌شود. محتوای کامل این صفحه در مرحله پنجم ساخته خواهد شد.
           </p>
         </header>
 
         <div data-app-shell-preview></div>
 
-        <aside class="status-message status-message--info" aria-label="محدوده فعلی قالب">
+        <aside class="status-message status-message--info" aria-label="وضعیت ورود موفق">
           <span class="status-message__marker" aria-hidden="true">i</span>
           <div class="status-message__content">
-            <p class="status-message__title">وضعیت این مرحله</p>
+            <p class="status-message__title">ورود نمایشی موفق</p>
             <p class="status-message__text">
-              قالب اکنون می‌تواند یکی از پنج مقصد را با نشانگر aria-current و ظاهر متمایز مشخص کند.
-              این تغییر صرفاً وضعیت بصری را پیاده‌سازی می‌کند؛ گزینه‌ها هنوز غیرتعاملی هستند و
-              جابه‌جایی واقعی میان صفحات یا ورود به سامانه فعال نشده است.
+              مقصد آغازین «مشخصات پرسنل» است. محتوای اختصاصی این صفحه در مرحله پنجم ساخته می‌شود؛
+              سایر گزینه‌های نوار پایین تا تکمیل صفحات و ناوبری، غیرتعاملی باقی می‌مانند.
             </p>
           </div>
         </aside>
       </section>
     </main>
 
-    <script type="module" src="./scripts/app/main.js?v=1.15.0"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.16.0"></script>
   </body>
 </html>

@@ -95,6 +95,206 @@ function validateCompensation(compensation) {
   }
 }
 
+function validatePersonnelOrders(orders) {
+  if (!Array.isArray(orders) || orders.length === 0) {
+    throw new TypeError("فهرست احکام نمونه کامل نیست.");
+  }
+
+  const requiredFields = [
+    "id",
+    "number",
+    "issueDate",
+    "effectiveDate",
+    "jobTitle",
+    "position",
+    "organizationalUnit",
+    "workplace",
+    "jobGrade",
+    "employmentType",
+    "status",
+    "summary"
+  ];
+  const ids = new Set();
+  let previousIssueDate = Number.POSITIVE_INFINITY;
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+
+  for (const order of orders) {
+    if (
+      !order ||
+      requiredFields.some(
+        (field) =>
+          typeof order[field] !== "string" || !order[field].trim()
+      ) ||
+      ids.has(order.id) ||
+      !/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/.test(order.issueDate)
+    ) {
+      throw new TypeError("اطلاعات یکی از احکام نمونه کامل یا معتبر نیست.");
+    }
+
+    ids.add(order.id);
+    const comparableDate = Number(
+      order.issueDate
+        .replace(/[۰-۹]/g, (digit) => String(persianDigits.indexOf(digit)))
+        .replaceAll("/", "")
+    );
+
+    if (
+      !Number.isFinite(comparableDate) ||
+      comparableDate > previousIssueDate
+    ) {
+      throw new TypeError("احکام نمونه باید از جدیدترین به قدیمی‌ترین مرتب باشند.");
+    }
+
+    previousIssueDate = comparableDate;
+  }
+}
+
+function createPersonnelOrderDetails(documentRef, order) {
+  const fields = [
+    ["شماره حکم", order.number],
+    ["تاریخ صدور", order.issueDate],
+    ["تاریخ اجرا", order.effectiveDate],
+    ["عنوان شغل", order.jobTitle],
+    ["پست سازمانی", order.position],
+    ["واحد سازمانی", order.organizationalUnit],
+    ["محل خدمت", order.workplace],
+    ["گروه و طبقه شغلی", order.jobGrade],
+    ["نوع استخدام", order.employmentType],
+    ["وضعیت حکم", order.status]
+  ];
+  const details = createElement(
+    documentRef,
+    "dl",
+    "staff-profile__order-fields"
+  );
+
+  for (const [labelText, valueText] of fields) {
+    const field = createElement(
+      documentRef,
+      "div",
+      "staff-profile__order-field"
+    );
+    field.append(
+      createElement(documentRef, "dt", "staff-profile__field-label", labelText),
+      createElement(documentRef, "dd", "staff-profile__field-value", valueText)
+    );
+    details.append(field);
+  }
+
+  return details;
+}
+
+function createPersonnelOrdersSection(documentRef, orders) {
+  const section = createElement(
+    documentRef,
+    "article",
+    "staff-profile__section staff-profile__orders"
+  );
+  section.setAttribute("data-profile-section", "orders");
+  section.setAttribute("aria-labelledby", "staff-profile-orders-title");
+
+  const heading = createElement(
+    documentRef,
+    "h3",
+    "staff-profile__section-title",
+    "احکام کارگزینی"
+  );
+  heading.id = "staff-profile-orders-title";
+
+  const notice = createElement(
+    documentRef,
+    "p",
+    "staff-profile__orders-notice",
+    "احکام این بخش ساختگی، فقط‌خواندنی و صرفاً برای نمایش سابقه هستند."
+  );
+  notice.setAttribute("role", "note");
+
+  const orderList = createElement(
+    documentRef,
+    "div",
+    "staff-profile__order-list"
+  );
+  orderList.setAttribute("role", "list");
+  orderList.setAttribute("aria-label", "فهرست احکام کارگزینی از جدیدترین");
+
+  const detailRegion = createElement(
+    documentRef,
+    "section",
+    "staff-profile__order-detail"
+  );
+  detailRegion.setAttribute("role", "region");
+  detailRegion.setAttribute("aria-live", "polite");
+  detailRegion.setAttribute(
+    "aria-labelledby",
+    "staff-profile-order-detail-title"
+  );
+
+  const detailHeading = createElement(
+    documentRef,
+    "h4",
+    "staff-profile__order-detail-title",
+    "جزئیات حکم انتخاب‌شده"
+  );
+  detailHeading.id = "staff-profile-order-detail-title";
+
+  const detailSummary = createElement(
+    documentRef,
+    "p",
+    "staff-profile__order-summary"
+  );
+
+  const orderButtons = new Map();
+
+  function selectOrder(order) {
+    for (const [orderId, button] of orderButtons) {
+      button.setAttribute("aria-pressed", String(orderId === order.id));
+    }
+
+    detailSummary.textContent = order.summary;
+    detailRegion.replaceChildren(
+      detailHeading,
+      detailSummary,
+      createPersonnelOrderDetails(documentRef, order)
+    );
+  }
+
+  for (const order of orders) {
+    const item = createElement(
+      documentRef,
+      "article",
+      "staff-profile__order-item"
+    );
+    item.setAttribute("role", "listitem");
+
+    const button = createElement(
+      documentRef,
+      "button",
+      "staff-profile__order-select",
+      `حکم شماره ${order.number}`
+    );
+    button.type = "button";
+    button.setAttribute("data-order-id", order.id);
+    button.setAttribute("aria-pressed", "false");
+
+    const metadata = createElement(
+      documentRef,
+      "p",
+      "staff-profile__order-meta",
+      `تاریخ صدور: ${order.issueDate} · تاریخ اجرا: ${order.effectiveDate}`
+    );
+
+    button.addEventListener("click", () => selectOrder(order));
+    orderButtons.set(order.id, button);
+    item.append(button, metadata);
+    orderList.append(item);
+  }
+
+  detailRegion.append(detailHeading, detailSummary);
+  selectOrder(orders[0]);
+  section.append(heading, notice, orderList, detailRegion);
+  return section;
+}
+
 function validateAmountRows(rows, sectionName) {
   if (
     !Array.isArray(rows) ||
@@ -488,6 +688,7 @@ export function createStaffProfilePage({
   validateFields(profile.contact, "تماس");
   validateFields(profile.banking, "بانکی");
   validateCompensation(profile.compensation);
+  validatePersonnelOrders(profile.personnelOrders);
 
   const page = createElement(
     documentRef,
@@ -616,7 +817,8 @@ export function createStaffProfilePage({
       title: "اطلاعات بانکی",
       fields: profile.banking
     }),
-    createCompensationSection(documentRef, profile.compensation)
+    createCompensationSection(documentRef, profile.compensation),
+    createPersonnelOrdersSection(documentRef, profile.personnelOrders)
   ];
 
   page.append(pageHeader, demoNotice, summaryCard, ...sections);

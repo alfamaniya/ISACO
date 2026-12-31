@@ -1,6 +1,7 @@
 /**
  * اعتبارسنجی مستقل خالی‌نبودن فیلدهای صفحه ورود نمایشی ISACO.
- * این ماژول فقط خطاهای فیلد خالی را بررسی می‌کند و اعتبارنامه یا ورود را تأیید نمی‌کند.
+ * این ماژول فقط خطاهای فیلد خالی را بررسی و در صورت معتبر بودن فرم،
+ * رویداد داخلی isaco:login-fields-valid را برای مرحله بعد صادر می‌کند.
  */
 
 const LOGIN_FORM_SELECTOR = ".login-preview__form";
@@ -9,6 +10,7 @@ const PASSWORD_INPUT_ID = "login-password";
 const USERNAME_ERROR_ID = "login-username-error";
 const PASSWORD_ERROR_ID = "login-password-error";
 const STATUS_NOTE_ID = "login-preview-note";
+const FIELDS_VALID_EVENT = "isaco:login-fields-valid";
 
 const INITIAL_STATUS = {
   title: "نسخه نمایشی سامانه",
@@ -50,6 +52,8 @@ export function initializeEmptyFieldValidation(documentRef = document) {
     throw new Error("اجزای پیام وضعیت صفحه ورود پیدا نشدند.");
   }
 
+  const CustomEventConstructor =
+    documentRef.defaultView?.CustomEvent ?? CustomEvent;
   let hasAttemptedSubmit = false;
 
   function setFieldError(input, errorElement, message) {
@@ -126,7 +130,12 @@ export function initializeEmptyFieldValidation(documentRef = document) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     hasAttemptedSubmit = true;
-    validateEmptyFields({ focusFirstInvalid: true });
+
+    if (validateEmptyFields({ focusFirstInvalid: true })) {
+      form.dispatchEvent(
+        new CustomEventConstructor(FIELDS_VALID_EVENT)
+      );
+    }
   });
 
   [usernameInput, passwordInput].forEach((input) => {

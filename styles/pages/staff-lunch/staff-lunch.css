@@ -95,7 +95,7 @@
 .staff-lunch__day {
   display: grid;
   min-width: 0;
-  gap: 0.65rem;
+  gap: 0.7rem;
   padding: 0.9rem;
   border: 1px solid var(--color-border);
   border-radius: 0.85rem;
@@ -120,12 +120,76 @@
   text-align: center;
 }
 
-.staff-lunch__day-placeholder {
+.staff-lunch__meals {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.staff-lunch__meal-row {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.7rem;
+  background: var(--color-surface-muted);
+}
+
+.staff-lunch__meal-label {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.staff-lunch__meal-label:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+.staff-lunch__meal-checkbox {
+  width: 1.2rem;
+  height: 1.2rem;
   margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.staff-lunch__meal-checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.staff-lunch__meal-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+  text-align: right;
+}
+
+.staff-lunch__meal-type {
   color: var(--color-text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.staff-lunch__meal-name {
+  color: var(--color-text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
   line-height: 1.8;
-  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.staff-lunch__meal-hint {
+  padding-inline-start: 1.9rem;
+  color: var(--color-text-disabled);
+  font-size: 0.7rem;
+  line-height: 1.7;
 }
 
 @media (max-width: 600px) {
@@ -140,5 +204,13 @@
 
   .staff-lunch__days {
     gap: 0.6rem;
+  }
+
+  .staff-lunch__meals {
+    gap: 0.45rem;
+  }
+
+  .staff-lunch__meal-row {
+    padding: 0.65rem;
   }
 }

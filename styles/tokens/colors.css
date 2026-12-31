@@ -1,9 +1,9 @@
 /*
- * ISACO — Central color palette
- * مرجع یگانه مقادیر پایه رنگ پروژه.
- * توکن‌های کاربردی رابط کاربری در وظیفه R2.2 تعریف می‌شوند.
+ * ISACO — Central color palette and design tokens
+ * مرجع یگانه مقادیر خام رنگ و توکن‌های کاربردی رابط کاربری.
  */
 
+/* پالت پایه */
 :root {
   /* طیف آبی نفتی */
   --petroleum-950: #0B2D3A;
@@ -30,9 +30,65 @@
   --neutral-50: #F7FAFB;
   --neutral-white: #FFFFFF;
 
-  /* رنگ‌های پایه وضعیت */
+  /* رنگ‌های اصلی وضعیت */
   --success-700: #237A55;
   --warning-700: #A96B16;
   --danger-700: #B83B4B;
   --info-700: #207A97;
+
+  /* پس‌زمینه و حاشیه ملایم وضعیت‌ها */
+  --success-100: #EDF7F1;
+  --success-200: #C9E4D4;
+  --warning-100: #FFF7E9;
+  --warning-200: #E9D6B5;
+  --danger-100: #FCEDEF;
+  --danger-200: #EFC9CF;
+  --info-100: var(--blue-50);
+  --info-200: var(--blue-200);
+
+  /* توکن‌های کاربردی برند و تعامل */
+  --color-primary: var(--petroleum-800);
+  --color-primary-hover: var(--petroleum-700);
+  --color-primary-active: var(--petroleum-900);
+  --color-primary-subtle: var(--blue-100);
+
+  /* توکن‌های متن */
+  --color-text-primary: var(--neutral-950);
+  --color-text-secondary: var(--neutral-700);
+  --color-text-disabled: var(--neutral-500);
+
+  /* توکن‌های سطوح و مرزبندی */
+  --color-background: var(--neutral-50);
+  --color-surface: var(--neutral-white);
+  --color-surface-muted: var(--neutral-100);
+  --color-border: var(--neutral-300);
+  --color-divider: var(--neutral-200);
+
+  /* پیوند و دسترس‌پذیری */
+  --color-link: var(--blue-600);
+  --color-focus-ring: var(--blue-600);
+
+  /* توکن‌های وضعیت موفقیت */
+  --color-success: var(--success-700);
+  --color-success-text: var(--success-700);
+  --color-success-background: var(--success-100);
+  --color-success-border: var(--success-200);
+
+  /* متن هشدار از رنگ خنثی تیره استفاده می‌کند تا کنتراست کافی داشته باشد. */
+  --color-warning: var(--warning-700);
+  --color-warning-text: var(--neutral-950);
+  --color-warning-background: var(--warning-100);
+  --color-warning-border: var(--warning-200);
+
+  /* توکن‌های وضعیت خطا */
+  --color-danger: var(--danger-700);
+  --color-danger-text: var(--danger-700);
+  --color-danger-background: var(--danger-100);
+  --color-danger-border: var(--danger-200);
+
+  /* توکن‌های وضعیت اطلاع‌رسانی */
+  --color-info: var(--info-700);
+  --color-info-text: var(--info-700);
+  --color-info-background: var(--info-100);
+  --color-info-border: var(--info-200);
 }

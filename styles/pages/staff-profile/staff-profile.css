@@ -189,13 +189,179 @@
   background: var(--color-surface);
 }
 
-.staff-profile__sensitive-toggle:focus-visible {
+.staff-profile__sensitive-toggle:focus-visible,
+.staff-profile__compensation-toggle:focus-visible,
+.staff-profile__period-select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
+.staff-profile__compensation-notice {
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-profile__compensation-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.staff-profile__field--highlight {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.staff-profile__field--highlight .staff-profile__field-value {
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.staff-profile__compensation-toggle {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.65rem;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.staff-profile__compensation-toggle:hover {
+  background: var(--color-surface);
+}
+
+.staff-profile__compensation-details {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 0.85rem;
+}
+
+.staff-profile__compensation-details[hidden] {
+  display: none;
+}
+
+.staff-profile__period-control {
+  display: grid;
+  width: min(100%, 20rem);
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.staff-profile__period-label {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.staff-profile__period-select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.staff-profile__payment-date {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.staff-profile__amount-tables {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.staff-profile__amount-group {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.75rem;
+  background: var(--color-background);
+}
+
+.staff-profile__amount-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.staff-profile__amount-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--color-text-primary);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.staff-profile__amount-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.staff-profile__amount-table th,
+.staff-profile__amount-table td {
+  padding: 0.48rem 0.3rem;
+  border-bottom: 1px solid var(--color-divider);
+  overflow-wrap: anywhere;
+}
+
+.staff-profile__amount-table th {
+  font-weight: 700;
+}
+
+.staff-profile__amount-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.staff-profile__amount-table tfoot th,
+.staff-profile__amount-table tfoot td {
+  border-bottom: 0;
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
 @media (max-width: 840px) {
   .staff-profile__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .staff-profile__compensation-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -212,7 +378,9 @@
   }
 
   .staff-profile__fields,
-  .staff-profile__details {
+  .staff-profile__details,
+  .staff-profile__compensation-summary,
+  .staff-profile__amount-tables {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
   }

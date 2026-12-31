@@ -152,13 +152,14 @@ test("نوار پنج‌گزینه‌ای در بالای صفحه ثابت می
   expect(errors, "خطای JavaScript نباید هنگام پیمایش رخ دهد.").toEqual([]);
 });
 
-test("چهار مقصد موجود از منوی آیکونی قابل انتخاب هستند", async ({ page }) => {
+test("پنج مقصد از منوی آیکونی قابل انتخاب هستند", async ({ page }) => {
   const errors = collectJavaScriptErrors(page);
   const destinations = [
     { id: "staff-profile", content: '[data-page="staff-profile"]' },
     { id: "clothing", content: '[data-page="clothing-sizes"]' },
     { id: "meals", content: '[data-page="staff-lunch"]' },
-    { id: "cooperative", content: '[data-page="consumer-cooperative"]' }
+    { id: "cooperative", content: '[data-page="consumer-cooperative"]' },
+    { id: "time-records", content: '[data-page="time-records"]' }
   ];
 
   await page.goto("/");
@@ -183,7 +184,7 @@ test("چهار مقصد موجود از منوی آیکونی قابل انتخ�
 
   await expect(
     page.locator('[data-shell-navigation-button="time-records"]')
-  ).toBeDisabled();
+  ).toBeEnabled();
   expect(errors, "خطای JavaScript نباید هنگام جابه‌جایی صفحه رخ دهد.").toEqual([]);
 });
 
@@ -725,12 +726,13 @@ test("پیش‌نمایش بین صفحات جابه‌جا می‌شود و ا�
 
   await staffButton.click();
   await expect(page.locator('[data-page="staff-profile"]')).toBeVisible();
-  await expect(staffButton).toHaveAttribute("aria-pressed", "true");
-  await expect(clothingButton).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator('[data-shell-destination="staff-profile"]'))
+    .toHaveAttribute("aria-current", "page");
+  await expect(page.locator('[data-shell-destination="clothing"]'))
+    .not.toHaveAttribute("aria-current");
 
   await clothingButton.click();
   await expect(firstRow.locator('input[value="2XL"]')).toBeChecked();
-  await expect(clothingButton).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.locator('[data-shell-destination="clothing"][aria-current="page"]')
   ).toBeVisible();

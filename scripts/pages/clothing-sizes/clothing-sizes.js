@@ -88,7 +88,13 @@ function createSizeOption(documentRef, item, size, index) {
   return { option, input };
 }
 
-function createClothingItemRow(documentRef, item, sizes, onSelectionChange) {
+function createClothingItemRow(
+  documentRef,
+  item,
+  sizes,
+  onSelectionChange,
+  onClearSelection
+) {
   const row = createElement(
     documentRef,
     "article",
@@ -118,6 +124,16 @@ function createClothingItemRow(documentRef, item, sizes, onSelectionChange) {
     "div",
     "clothing-sizes__options"
   );
+  const clearButton = createElement(
+    documentRef,
+    "button",
+    "clothing-sizes__clear-item",
+    "پاک‌کردن انتخاب"
+  );
+  clearButton.type = "button";
+  clearButton.hidden = true;
+  clearButton.setAttribute("data-clothing-clear-item", item.id);
+  clearButton.addEventListener("click", () => onClearSelection(item));
 
   sizes.forEach((size, index) => {
     const { option, input } = createSizeOption(
@@ -134,7 +150,7 @@ function createClothingItemRow(documentRef, item, sizes, onSelectionChange) {
     options.append(option);
   });
 
-  fieldset.append(legend, options);
+  fieldset.append(legend, options, clearButton);
   row.append(name, fieldset);
   return row;
 }
@@ -208,6 +224,25 @@ export function createClothingSizesPage({
   page.setAttribute("data-page", "clothing-sizes");
   page.setAttribute("aria-label", "مشخصات سایز البسه پرسنل");
 
+  const header = createElement(
+    documentRef,
+    "header",
+    "clothing-sizes__header"
+  );
+  const title = createElement(
+    documentRef,
+    "h2",
+    "clothing-sizes__title",
+    "مشخصات سایز البسه پرسنل"
+  );
+  const notice = createElement(
+    documentRef,
+    "p",
+    "clothing-sizes__notice",
+    "انتخاب سایز برای هر قلم اختیاری است. ثبت این صفحه نمایشی است و پس از بارگذاری مجدد اطلاعات باقی نمی‌ماند."
+  );
+  header.append(title, notice);
+
   const list = createElement(
     documentRef,
     "div",
@@ -217,6 +252,9 @@ export function createClothingSizesPage({
   list.setAttribute("data-clothing-list", "true");
 
   const selections = new Map();
+  let savedSelections = new Map();
+  let hasSavedSelections = false;
+  const itemRows = new Map();
   const {
     summary,
     count,
@@ -228,7 +266,7 @@ export function createClothingSizesPage({
     documentRef,
     "button",
     "clothing-sizes__save",
-    "ثبت نمایشی سایزهای انتخاب‌شده"
+    "ثبت سایزها"
   );
   saveButton.type = "button";
   saveButton.disabled = true;
@@ -243,13 +281,83 @@ export function createClothingSizesPage({
   saveStatus.setAttribute("aria-live", "polite");
   saveStatus.setAttribute("data-clothing-save-status", "true");
 
+  const actions = createElement(
+    documentRef,
+    "div",
+    "clothing-sizes__actions"
+  );
+  const clearAllButton = createElement(
+    documentRef,
+    "button",
+    "clothing-sizes__secondary-action",
+    "پاک‌کردن همه انتخاب‌ها"
+  );
+  clearAllButton.type = "button";
+  clearAllButton.hidden = true;
+  clearAllButton.setAttribute("data-clothing-clear-all", "true");
+
+  const restoreButton = createElement(
+    documentRef,
+    "button",
+    "clothing-sizes__secondary-action",
+    "بازگردانی به آخرین ثبت"
+  );
+  restoreButton.type = "button";
+  restoreButton.hidden = true;
+  restoreButton.setAttribute("data-clothing-restore", "true");
+
+  const changeStatus = createElement(
+    documentRef,
+    "p",
+    "clothing-sizes__change-status"
+  );
+  changeStatus.setAttribute("role", "status");
+  changeStatus.setAttribute("aria-live", "polite");
+  changeStatus.setAttribute("data-clothing-change-status", "true");
+
+  function hasUnsavedChanges() {
+    if (selections.size !== savedSelections.size) {
+      return true;
+    }
+
+    return [...selections].some(
+      ([itemId, size]) => savedSelections.get(itemId) !== size
+    );
+  }
+
+  function renderState() {
+    const dirty = hasUnsavedChanges();
+    page.dataset.clothingDirty = String(dirty);
+    saveButton.disabled = !dirty;
+    saveButton.textContent = dirty
+      ? hasSavedSelections
+        ? "ثبت تغییرات"
+        : "ثبت سایزها"
+      : hasSavedSelections
+        ? "ثبت شد"
+        : "ثبت سایزها";
+    clearAllButton.hidden = selections.size === 0;
+    restoreButton.hidden = !dirty;
+    changeStatus.textContent = dirty
+      ? "تغییر ثبت‌نشده دارید."
+      : hasSavedSelections
+        ? "انتخاب‌ها با آخرین ثبت نمایشی مطابقت دارند."
+        : "هنوز سایزی ثبت نمایشی نشده است.";
+
+    for (const [itemId, row] of itemRows) {
+      const selectedSize = selections.get(itemId);
+      row.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.checked = input.value === selectedSize;
+      });
+      row.querySelector("[data-clothing-clear-item]").hidden = !selectedSize;
+    }
+  }
+
   function renderSummary() {
     const selectedItems = items.filter((item) => selections.has(item.id));
     const countText = new Intl.NumberFormat("fa-IR").format(selectedItems.length);
     const totalText = new Intl.NumberFormat("fa-IR").format(items.length);
-
     count.textContent = `${countText} از ${totalText} قلم انتخاب شده`;
-    saveButton.disabled = selectedItems.length === 0;
     empty.hidden = selectedItems.length > 0;
 
     summaryList.replaceChildren(
@@ -277,34 +385,65 @@ export function createClothingSizesPage({
     );
 
     saveStatus.textContent = "";
+    renderState();
   }
 
   items.forEach((item) => {
-    list.append(
-      createClothingItemRow(documentRef, item, sizes, (selectedItem, size) => {
+    const row = createClothingItemRow(
+      documentRef,
+      item,
+      sizes,
+      (selectedItem, size) => {
         selections.set(selectedItem.id, size);
         renderSummary();
-      })
+      },
+      (selectedItem) => {
+        selections.delete(selectedItem.id);
+        renderSummary();
+      }
     );
+    itemRows.set(item.id, row);
+    list.append(row);
   });
 
   saveButton.addEventListener("click", () => {
-    if (selections.size === 0) {
-      saveStatus.textContent = "برای ثبت نمایشی، ابتدا حداقل یک سایز انتخاب کنید.";
+    if (!hasUnsavedChanges()) {
+      saveStatus.textContent = "تغییری برای ثبت وجود ندارد.";
       return;
     }
 
     const selectedCount = new Intl.NumberFormat("fa-IR").format(selections.size);
+    savedSelections = new Map(selections);
+    hasSavedSelections = true;
     saveStatus.textContent =
       `انتخاب سایز ${selectedCount} قلم لباس در پیش‌نمایش ثبت نمایشی شد. این اطلاعات پس از بارگذاری مجدد ذخیره نمی‌شوند.`;
+    renderState();
+  });
+
+  clearAllButton.addEventListener("click", () => {
+    selections.clear();
+    renderSummary();
+  });
+
+  restoreButton.addEventListener("click", () => {
+    selections.clear();
+    for (const [itemId, size] of savedSelections) {
+      selections.set(itemId, size);
+    }
+    renderSummary();
+    saveStatus.textContent = "انتخاب‌ها به آخرین ثبت نمایشی بازگردانده شدند.";
   });
 
   page.append(
+    header,
     list,
     summary,
-    saveButton,
+    actions,
+    changeStatus,
     saveStatus
   );
+  actions.append(saveButton, clearAllButton, restoreButton);
+  renderState();
 
   return page;
 }

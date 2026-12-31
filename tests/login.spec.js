@@ -542,8 +542,9 @@ test("صفحه سایز البسه ۱۳ قلم مستقل و ۹ گزینه از 
     "aria-label",
     "مشخصات سایز البسه پرسنل"
   );
-  await expect(clothing.locator(".clothing-sizes__header")).toHaveCount(0);
-  await expect(clothing.locator(".clothing-sizes__notice")).toHaveCount(0);
+  await expect(clothing.locator(".clothing-sizes__header")).toBeVisible();
+  await expect(clothing.locator(".clothing-sizes__notice"))
+    .toContainText("اختیاری است");
 
   const rows = clothing.locator("[data-clothing-item]");
   await expect(rows).toHaveCount(13);
@@ -616,7 +617,7 @@ test("انتخاب هر قلم لباس مستقل است و تغییر سایز
     .toEqual([]);
 });
 
-test("خلاصه انتخاب‌ها و ثبت نمایشی فقط برای اقلام انتخاب‌شده کار می‌کند", async ({ page }) => {
+test("انتخاب‌ها ثبت، پاک و به آخرین ثبت نمایشی بازگردانده می‌شوند", async ({ page }) => {
   const errors = collectJavaScriptErrors(page);
 
   await page.goto("/");
@@ -633,16 +634,47 @@ test("خلاصه انتخاب‌ها و ثبت نمایشی فقط برای اق
     .toBeVisible();
   await expect(clothing.locator(".clothing-sizes__selection-count"))
     .toHaveText("۰ از ۱۳ قلم انتخاب شده");
+  await expect(clothing.locator("[data-clothing-clear-all]")).toBeHidden();
+  await expect(clothing.locator("[data-clothing-restore]")).toBeHidden();
 
-  await clothing.locator('[data-clothing-item="office-coat"]')
-    .getByText("XL", { exact: true }).click();
+  const officeCoat = clothing.locator('[data-clothing-item="office-coat"]');
+  await officeCoat.getByText("XL", { exact: true }).click();
   await expect(save).toBeEnabled();
   await expect(clothing.locator(".clothing-sizes__summary-item")).toHaveCount(1);
+  await expect(clothing.locator("[data-clothing-change-status]"))
+    .toHaveText("تغییر ثبت‌نشده دارید.");
+  await expect(officeCoat.locator("[data-clothing-clear-item]")).toBeVisible();
   await save.click();
   await expect(clothing.locator("[data-clothing-save-status]"))
     .toContainText("ثبت نمایشی شد");
   await expect(clothing.locator("[data-clothing-save-status]"))
     .toContainText("پس از بارگذاری مجدد ذخیره نمی‌شوند");
+  await expect(save).toBeDisabled();
+  await expect(clothing.locator("[data-clothing-change-status]"))
+    .toContainText("مطابقت دارند");
+  await expect(save).toHaveText("ثبت شد");
+
+  await officeCoat.getByText("M", { exact: true }).click();
+  await expect(save).toBeEnabled();
+  await expect(save).toHaveText("ثبت تغییرات");
+  await expect(clothing.locator("[data-clothing-restore]")).toBeVisible();
+  await officeCoat.locator("[data-clothing-clear-item]").click();
+  await expect(officeCoat.locator('input[type="radio"]:checked')).toHaveCount(0);
+  await expect(clothing.locator(".clothing-sizes__summary-item")).toHaveCount(0);
+
+  await clothing.locator("[data-clothing-restore]").click();
+  await expect(officeCoat.locator('input[value="XL"]')).toBeChecked();
+  await expect(save).toBeDisabled();
+  await expect(clothing.locator("[data-clothing-save-status]"))
+    .toHaveText("انتخاب‌ها به آخرین ثبت نمایشی بازگردانده شدند.");
+
+  await clothing.locator("[data-clothing-clear-all]").click();
+  await expect(clothing.locator(".clothing-sizes__selection-count"))
+    .toHaveText("۰ از ۱۳ قلم انتخاب شده");
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(clothing.locator("[data-clothing-summary-empty]")).toBeVisible();
 
   expect(errors, "خطای JavaScript نباید هنگام ثبت نمایشی سایزها رخ دهد.")
     .toEqual([]);
@@ -724,6 +756,16 @@ test("پیش‌نمایش بین صفحات جابه‌جا می‌شود و ا�
   expect(narrowLayout.sizeColumns).toBe(9);
   expect(narrowLayout.sizeLabelsFit).toBe(true);
 
+  const dismissedDialogs = [];
+  page.once("dialog", async (dialog) => {
+    dismissedDialogs.push(dialog.message());
+    await dialog.dismiss();
+  });
+  await staffButton.click();
+  await expect(page.locator('[data-page="clothing-sizes"]')).toBeVisible();
+  expect(dismissedDialogs).toHaveLength(1);
+
+  page.once("dialog", (dialog) => dialog.accept());
   await staffButton.click();
   await expect(page.locator('[data-page="staff-profile"]')).toBeVisible();
   await expect(page.locator('[data-shell-destination="staff-profile"]'))

@@ -3,25 +3,25 @@
  * داده نمونه کاربر و صفحات پرسنل، سایز البسه، ناهار/شام و تعاونی مصرف از ماژول‌های مستقل تأمین می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.30.0";
-import { demoStaffProfile } from "../data/demo-staff-profile.js?v=1.30.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.30.0";
-import { createStaffProfilePage } from "../pages/staff-profile/staff-profile.js?v=1.30.0";
-import { demoClothingItems, clothingSizeOptions } from "../data/demo-clothing-sizes.js?v=1.30.0";
-import { createClothingSizesPage } from "../pages/clothing-sizes/clothing-sizes.js?v=1.30.0";
-import { demoStaffLunchWeeks } from "../data/demo-staff-lunch.js?v=1.30.0";
-import { createStaffLunchPage } from "../pages/staff-lunch/staff-lunch.js?v=1.30.0";
-import { demoConsumerCooperativeOverview } from "../data/demo-consumer-cooperative.js?v=1.30.0";
+import { demoUser } from "../data/demo-user.js?v=1.31.0";
+import { demoStaffProfile } from "../data/demo-staff-profile.js?v=1.31.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.31.0";
+import { createStaffProfilePage } from "../pages/staff-profile/staff-profile.js?v=1.31.0";
+import { demoClothingItems, clothingSizeOptions } from "../data/demo-clothing-sizes.js?v=1.31.0";
+import { createClothingSizesPage } from "../pages/clothing-sizes/clothing-sizes.js?v=1.31.0";
+import { demoStaffLunchWeeks } from "../data/demo-staff-lunch.js?v=1.31.0";
+import { createStaffLunchPage } from "../pages/staff-lunch/staff-lunch.js?v=1.31.0";
+import { demoConsumerCooperativeOverview } from "../data/demo-consumer-cooperative.js?v=1.31.0";
 import {
   demoConsumerCooperativeCategories,
   demoConsumerCooperativeProducts
-} from "../data/demo-consumer-cooperative-products.js?v=1.30.0";
-import { createConsumerCooperativePage } from "../pages/consumer-cooperative/consumer-cooperative.js?v=1.30.0";
-import { createTimeRecordsPage } from "../pages/time-records/time-records.js?v=1.30.0";
-import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.30.0";
-import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.30.0";
-import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.30.0";
-import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.30.0";
+} from "../data/demo-consumer-cooperative-products.js?v=1.31.0";
+import { createConsumerCooperativePage } from "../pages/consumer-cooperative/consumer-cooperative.js?v=1.31.0";
+import { createTimeRecordsPage } from "../pages/time-records/time-records.js?v=1.31.0";
+import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.31.0";
+import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.31.0";
+import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.31.0";
+import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.31.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
@@ -97,7 +97,22 @@ function initializeApplication() {
     );
 
     if (navigationButton && !navigationButton.disabled) {
-      renderPreview(navigationButton.dataset.shellNavigationButton);
+      const destination = navigationButton.dataset.shellNavigationButton;
+      const clothingPage = previewPages.clothing;
+      const isLeavingWithUnsavedChanges =
+        destination !== "clothing" &&
+        clothingPage.dataset.clothingDirty === "true";
+
+      if (
+        isLeavingWithUnsavedChanges &&
+        !window.confirm(
+          "تغییرات سایز البسه ثبت نشده‌اند. با جابه‌جایی، این تغییرات در نمونه نمایشی ثبت نمی‌شوند. ادامه می‌دهید؟"
+        )
+      ) {
+        return;
+      }
+
+      renderPreview(destination);
     }
   });
 

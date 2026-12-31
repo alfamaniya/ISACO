@@ -69,9 +69,9 @@
 
 ## نسخه جاری منابع
 
-نسخه منابع رابط کاربری **1.30.0** است. فراداده application-version، تمام ارجاع‌های CSS و JavaScript در index.html، importهای ماژولی scripts/app/main.js و نسخه package.json هماهنگ شده‌اند.
+نسخه منابع رابط کاربری **1.31.0** است. فراداده application-version، تمام ارجاع‌های CSS و JavaScript در index.html، importهای ماژولی scripts/app/main.js و نسخه package.json هماهنگ شده‌اند.
 
-[مشاهده پیش‌نمایش نسخه 1.30.0](https://alfamaniya.github.io/ISACO/?v=1.30.0)
+[مشاهده پیش‌نمایش نسخه 1.31.0](https://alfamaniya.github.io/ISACO/?v=1.31.0)
 
 انتشار GitHub Pages برای هر Commit باید جداگانه از روی اجرای workflow همان Commit بررسی شود. موفقیت آزمون Playwright به‌تنهایی تأیید انتشار محسوب نمی‌شود.
 
@@ -136,8 +136,8 @@ npm run test:e2e
 | [ممیزی علت ریشه‌ای ورود](docs/audit-login-root-cause.md) | اصلاح نگاشت آیکون و آزمون مرورگر |
 | [مشخصات پرسنل](docs/design-staff-profile.md) | اطلاعات هویتی، استخدامی، تماس، بانکی، حقوق و احکام |
 | [ممیزی نهایی مشخصات پرسنل](docs/audit-staff-profile-final.md) | احکام، پوشیدگی اطلاعات حساس، گروه‌بندی و واکنش‌گرایی |
-| [سایز البسه](docs/design-clothing-sizes.md) | ۱۳ قلم لباس و انتخاب مستقل سایز |
-| [ممیزی سایز البسه](docs/audit-clothing-sizes.md) | فهرست لباس، انتخاب مستقل، خلاصه و ثبت نمایشی و واکنش‌گرایی |
+| [سایز البسه](docs/design-clothing-sizes.md) | ۱۳ قلم لباس، انتخاب مستقل، پاک‌کردن، خلاصه زنده، ثبت و بازگردانی نمایشی |
+| [ممیزی سایز البسه](docs/audit-clothing-sizes.md) | سابقه ممیزی پایه و محدوده نسخه نمایشی |
 | [ناهار و شام](docs/design-staff-lunch.md) | چهار ردیف وعده، قواعد انتخاب ناهار و شام، وضعیت شیفت نمونه و ناوبری هفتگی |
 | [ممیزی ناهار و شام](docs/audit-staff-lunch.md) | شواهد ممیزی نهایی R7.1 تا R7.12 و ۱۳ آزمون اختصاصی مرورگر |
 | [تعاونی مصرف](docs/design-consumer-cooperative.md) | کالاها، درخواست‌ها، دریافت‌ها و اقساط |

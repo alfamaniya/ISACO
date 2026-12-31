@@ -1,6 +1,6 @@
 /*
  * ISACO — Shared internal application shell
- * چیدمان قالب مشترک برای صفحات داخلی و پیش‌نمایش مرحله R3.1.
+ * چیدمان قالب مشترک برای صفحات داخلی و پیش‌نمایش مرحله‌ای.
  * تمام رنگ‌ها از توکن‌های مرکزی دریافت می‌شوند.
  */
 
@@ -76,6 +76,19 @@
   place-items: center;
 }
 
+.app-shell__user-name {
+  display: block;
+  max-width: 100%;
+  padding-inline: 0.25rem;
+  color: var(--color-primary);
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 .app-shell__content {
   display: grid;
   min-width: 0;
@@ -132,6 +145,10 @@
   .app-shell__header-grid {
     grid-template-columns: minmax(2.5rem, 1fr) minmax(0, 2fr) minmax(2.5rem, 1fr);
     gap: 0.35rem;
+  }
+
+  .app-shell__user-name {
+    font-size: clamp(0.76rem, 3.2vw, 0.92rem);
   }
 
   .app-shell__content {

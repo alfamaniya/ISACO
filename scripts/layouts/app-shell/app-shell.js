@@ -1,8 +1,8 @@
 /**
  * قالب مستقل صفحات داخلی سامانه ISACO
  *
- * در R3.1 فقط ساختار سه ناحیه مشترک ساخته می‌شود.
- * محتوای هدر، مقصدهای ناوبری و رفتار آن‌ها در وظایف بعدی اضافه خواهند شد.
+ * ساختار مشترک و نمایش داده کاربر را مدیریت می‌کند.
+ * عناصر کناری هدر و مقصدهای ناوبری در وظایف بعدی تکمیل می‌شوند.
  */
 
 function createElement(documentRef, tagName, className) {
@@ -15,9 +15,16 @@ function createElement(documentRef, tagName, className) {
   return element;
 }
 
-export function createAppShell({ documentRef = document } = {}) {
+export function createAppShell({
+  documentRef = document,
+  displayName
+} = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function") {
     throw new TypeError("برای ساخت قالب مشترک، یک سند معتبر لازم است.");
+  }
+
+  if (typeof displayName !== "string" || !displayName.trim()) {
+    throw new TypeError("نام نمایشی کاربر باید به قالب مشترک داده شود.");
   }
 
   const shell = createElement(documentRef, "section", "app-shell");
@@ -45,6 +52,15 @@ export function createAppShell({ documentRef = document } = {}) {
     "app-shell__header-slot app-shell__header-slot--center"
   );
   headerCenter.setAttribute("data-shell-slot", "header-center");
+
+  const userName = createElement(
+    documentRef,
+    "span",
+    "app-shell__user-name"
+  );
+  userName.setAttribute("data-shell-user-name", "true");
+  userName.textContent = displayName.trim();
+  headerCenter.append(userName);
 
   const headerEnd = createElement(
     documentRef,

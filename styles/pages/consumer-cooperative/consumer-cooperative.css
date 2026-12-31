@@ -1,0 +1,228 @@
+/*
+ * ISACO — Consumer cooperative preview
+ * پوسته خلاصه و ناوبری سه‌بخشی تعاونی مصرف.
+ * رنگ‌ها فقط از توکن‌های مرکزی styles/tokens/colors.css دریافت می‌شوند.
+ */
+
+.consumer-cooperative {
+  display: grid;
+  min-width: 0;
+  gap: 1.15rem;
+  color: var(--color-text-primary);
+}
+
+.consumer-cooperative__header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.consumer-cooperative__eyebrow,
+.consumer-cooperative__panel-eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.consumer-cooperative__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  line-height: 1.6;
+}
+
+.consumer-cooperative__description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.consumer-cooperative__notice {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-info-border);
+  border-radius: 0.8rem;
+  background: var(--color-info-background);
+  color: var(--color-info-text);
+  font-size: 0.82rem;
+  line-height: 1.9;
+}
+
+.consumer-cooperative__overview {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.consumer-cooperative__section-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.consumer-cooperative__metrics {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.consumer-cooperative__metric {
+  display: grid;
+  min-width: 0;
+  min-height: 8rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.consumer-cooperative__metric-label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.consumer-cooperative__metric-value {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.consumer-cooperative__metric-detail {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.consumer-cooperative__tabs {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.9rem;
+  background: var(--color-surface-muted);
+}
+
+.consumer-cooperative__tab {
+  display: grid;
+  min-width: 0;
+  min-height: 3.4rem;
+  place-items: center;
+  padding: 0.55rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.consumer-cooperative__tab[aria-selected="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px var(--color-border);
+}
+
+.consumer-cooperative__tab:focus-visible,
+.consumer-cooperative__panel:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.consumer-cooperative__panel {
+  min-width: 0;
+  min-height: 10rem;
+  padding: clamp(1rem, 3vw, 1.35rem);
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+}
+
+.consumer-cooperative__panel-content {
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+}
+
+.consumer-cooperative__panel-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.consumer-cooperative__panel-message,
+.consumer-cooperative__panel-note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.9;
+}
+
+.consumer-cooperative__panel-message {
+  color: var(--color-text-secondary);
+}
+
+.consumer-cooperative__panel-note {
+  margin-block-start: 0.35rem;
+  padding: 0.65rem 0.8rem;
+  border-inline-start: 3px solid var(--color-primary);
+  border-radius: 0.35rem;
+  background: var(--color-primary-subtle);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 900px) {
+  .consumer-cooperative__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .consumer-cooperative {
+    gap: 1rem;
+  }
+
+  .consumer-cooperative__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consumer-cooperative__metric {
+    min-height: 6.5rem;
+  }
+
+  .consumer-cooperative__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .consumer-cooperative__tab:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .consumer-cooperative__tab {
+    min-height: 3.25rem;
+    font-size: 0.76rem;
+  }
+}

@@ -17,11 +17,11 @@ function createElement(documentRef, tagName, className, textContent) {
   return element;
 }
 
-function createSummaryField(documentRef, label, value) {
+function createSummaryField(documentRef, label, value, modifier = "") {
   const field = createElement(
     documentRef,
     "article",
-    "staff-profile__field"
+    `staff-profile__field ${modifier}`.trim()
   );
   field.setAttribute("role", "listitem");
 
@@ -61,6 +61,63 @@ function validateFields(fields, sectionName) {
   ) {
     throw new TypeError(`اطلاعات نمونه بخش ${sectionName} کامل و معتبر نیست.`);
   }
+}
+
+function validateCompensation(compensation) {
+  if (
+    !compensation ||
+    compensation.currency !== "تومان" ||
+    !Array.isArray(compensation.periods) ||
+    compensation.periods.length === 0
+  ) {
+    throw new TypeError("اطلاعات نمونه حقوق و مزایا کامل نیست.");
+  }
+
+  const periodIds = new Set();
+
+  for (const period of compensation.periods) {
+    if (
+      !period ||
+      typeof period.id !== "string" ||
+      !period.id.trim() ||
+      periodIds.has(period.id) ||
+      typeof period.label !== "string" ||
+      !period.label.trim() ||
+      typeof period.paymentDate !== "string" ||
+      !period.paymentDate.trim()
+    ) {
+      throw new TypeError("دوره نمونه حقوق و مزایا معتبر نیست.");
+    }
+
+    periodIds.add(period.id);
+    validateAmountRows(period.earnings, "پرداختی‌ها");
+    validateAmountRows(period.deductions, "کسورات");
+  }
+}
+
+function validateAmountRows(rows, sectionName) {
+  if (
+    !Array.isArray(rows) ||
+    rows.length === 0 ||
+    rows.some(
+      (row) =>
+        !row ||
+        typeof row.label !== "string" ||
+        !row.label.trim() ||
+        !Number.isSafeInteger(row.amount) ||
+        row.amount < 0
+    )
+  ) {
+    throw new TypeError(`ردیف‌های نمونه بخش ${sectionName} معتبر نیستند.`);
+  }
+}
+
+function sumAmounts(rows) {
+  return rows.reduce((total, row) => total + row.amount, 0);
+}
+
+function formatAmount(amount, currency) {
+  return `${new Intl.NumberFormat("fa-IR").format(amount)} ${currency}`;
 }
 
 function createSensitiveToggle(documentRef, field, valueElement) {
@@ -152,6 +209,246 @@ function createInfoSection(documentRef, { id, title, fields }) {
   return section;
 }
 
+function createAmountTable(documentRef, title, rows, currency) {
+  const wrapper = createElement(
+    documentRef,
+    "section",
+    "staff-profile__amount-group"
+  );
+  const heading = createElement(
+    documentRef,
+    "h4",
+    "staff-profile__amount-title",
+    title
+  );
+  const table = createElement(
+    documentRef,
+    "table",
+    "staff-profile__amount-table"
+  );
+  const caption = createElement(
+    documentRef,
+    "caption",
+    "staff-profile__amount-caption",
+    `${title} به ${currency}`
+  );
+  const head = createElement(documentRef, "thead");
+  const headerRow = createElement(documentRef, "tr");
+  const labelHeading = createElement(documentRef, "th", "", "شرح");
+  const amountHeading = createElement(
+    documentRef,
+    "th",
+    "",
+    `مبلغ (${currency})`
+  );
+  amountHeading.setAttribute("scope", "col");
+  labelHeading.setAttribute("scope", "col");
+  headerRow.append(labelHeading, amountHeading);
+  head.append(headerRow);
+
+  const body = createElement(documentRef, "tbody");
+
+  for (const row of rows) {
+    const tableRow = createElement(documentRef, "tr");
+    const labelCell = createElement(documentRef, "th", "", row.label);
+    const amountCell = createElement(
+      documentRef,
+      "td",
+      "staff-profile__amount-value",
+      new Intl.NumberFormat("fa-IR").format(row.amount)
+    );
+    labelCell.setAttribute("scope", "row");
+    tableRow.append(labelCell, amountCell);
+    body.append(tableRow);
+  }
+
+  const total = sumAmounts(rows);
+  const footer = createElement(documentRef, "tfoot");
+  const totalRow = createElement(documentRef, "tr");
+  const totalLabel = createElement(documentRef, "th", "", "جمع");
+  const totalValue = createElement(
+    documentRef,
+    "td",
+    "staff-profile__amount-value",
+    new Intl.NumberFormat("fa-IR").format(total)
+  );
+  totalLabel.setAttribute("scope", "row");
+  totalRow.append(totalLabel, totalValue);
+  footer.append(totalRow);
+
+  table.append(caption, head, body, footer);
+  wrapper.append(heading, table);
+  return wrapper;
+}
+
+function createCompensationSection(documentRef, compensation) {
+  const section = createElement(
+    documentRef,
+    "article",
+    "staff-profile__section staff-profile__compensation"
+  );
+  section.setAttribute("data-profile-section", "compensation");
+  section.setAttribute("aria-labelledby", "staff-profile-compensation-title");
+
+  const heading = createElement(
+    documentRef,
+    "h3",
+    "staff-profile__section-title",
+    "حقوق و مزایا"
+  );
+  heading.id = "staff-profile-compensation-title";
+
+  const notice = createElement(
+    documentRef,
+    "p",
+    "staff-profile__compensation-notice",
+    "مبالغ این بخش کاملاً ساختگی و صرفاً برای نمایش رابط کاربری هستند."
+  );
+  notice.setAttribute("role", "note");
+
+  const summary = createElement(
+    documentRef,
+    "div",
+    "staff-profile__fields staff-profile__compensation-summary"
+  );
+  summary.setAttribute("role", "list");
+  summary.setAttribute("aria-label", "خلاصه حقوق و مزایا");
+
+  const periodField = createSummaryField(documentRef, "دوره پرداخت", "");
+  const grossField = createSummaryField(documentRef, "جمع پرداختی‌ها", "");
+  const deductionsField = createSummaryField(documentRef, "جمع کسورات", "");
+  const netField = createSummaryField(
+    documentRef,
+    "خالص پرداختی",
+    "",
+    "staff-profile__field--highlight"
+  );
+  const periodValue = periodField.querySelector(".staff-profile__field-value");
+  const grossValue = grossField.querySelector(".staff-profile__field-value");
+  const deductionsValue = deductionsField.querySelector(
+    ".staff-profile__field-value"
+  );
+  const netValue = netField.querySelector(".staff-profile__field-value");
+  summary.append(periodField, grossField, deductionsField, netField);
+
+  const toggle = createElement(
+    documentRef,
+    "button",
+    "staff-profile__compensation-toggle",
+    "مشاهده جزئیات حقوق"
+  );
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", "staff-profile-compensation-details");
+
+  const details = createElement(
+    documentRef,
+    "div",
+    "staff-profile__compensation-details"
+  );
+  details.id = "staff-profile-compensation-details";
+  details.hidden = true;
+  details.setAttribute("aria-live", "polite");
+
+  const periodControl = createElement(
+    documentRef,
+    "div",
+    "staff-profile__period-control"
+  );
+  const periodLabel = createElement(
+    documentRef,
+    "label",
+    "staff-profile__period-label",
+    "انتخاب دوره حقوق"
+  );
+  periodLabel.htmlFor = "staff-profile-compensation-period";
+  const periodSelect = createElement(
+    documentRef,
+    "select",
+    "staff-profile__period-select"
+  );
+  periodSelect.id = "staff-profile-compensation-period";
+  periodSelect.setAttribute("aria-label", "انتخاب دوره حقوق و مزایا");
+
+  for (const period of compensation.periods) {
+    const option = createElement(
+      documentRef,
+      "option",
+      "",
+      period.label
+    );
+    option.value = period.id;
+    periodSelect.append(option);
+  }
+  periodControl.append(periodLabel, periodSelect);
+
+  const paymentDate = createElement(
+    documentRef,
+    "p",
+    "staff-profile__payment-date"
+  );
+  const tables = createElement(
+    documentRef,
+    "div",
+    "staff-profile__amount-tables"
+  );
+
+  function renderPeriod(period) {
+    const gross = sumAmounts(period.earnings);
+    const deductions = sumAmounts(period.deductions);
+    const net = gross - deductions;
+
+    periodValue.textContent = period.label;
+    grossValue.textContent = formatAmount(gross, compensation.currency);
+    deductionsValue.textContent = formatAmount(
+      deductions,
+      compensation.currency
+    );
+    netValue.textContent = formatAmount(net, compensation.currency);
+    paymentDate.textContent = `تاریخ پرداخت نمونه: ${period.paymentDate}`;
+
+    tables.replaceChildren(
+      createAmountTable(
+        documentRef,
+        "پرداختی‌ها",
+        period.earnings,
+        compensation.currency
+      ),
+      createAmountTable(
+        documentRef,
+        "کسورات",
+        period.deductions,
+        compensation.currency
+      )
+    );
+  }
+
+  periodSelect.addEventListener("change", () => {
+    const selectedPeriod = compensation.periods.find(
+      (period) => period.id === periodSelect.value
+    );
+
+    if (selectedPeriod) {
+      renderPeriod(selectedPeriod);
+    }
+  });
+
+  toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    const nextExpanded = !expanded;
+    details.hidden = !nextExpanded;
+    toggle.setAttribute("aria-expanded", String(nextExpanded));
+    toggle.textContent = nextExpanded
+      ? "بستن جزئیات حقوق"
+      : "مشاهده جزئیات حقوق";
+  });
+
+  details.append(periodControl, paymentDate, tables);
+  renderPeriod(compensation.periods[0]);
+  section.append(heading, notice, summary, toggle, details);
+  return section;
+}
+
 /**
  * صفحه مشخصات پرسنل را با داده‌های ساختگی می‌سازد.
  * فیلدهای حساس در حالت اولیه پوشیده‌اند و فقط با اقدام مستقیم کاربر آشکار می‌شوند.
@@ -190,6 +487,7 @@ export function createStaffProfilePage({
   validateFields(profile.employment, "استخدامی و سازمانی");
   validateFields(profile.contact, "تماس");
   validateFields(profile.banking, "بانکی");
+  validateCompensation(profile.compensation);
 
   const page = createElement(
     documentRef,
@@ -223,7 +521,7 @@ export function createStaffProfilePage({
       documentRef,
       "p",
       "staff-profile__description",
-      "اطلاعات نمونه هویتی، استخدامی، تماس و بانکی در این صفحه نمایش داده می‌شود."
+      "اطلاعات نمونه هویتی، استخدامی، تماس، بانکی و حقوق و مزایا در این صفحه نمایش داده می‌شود."
     )
   );
 
@@ -317,7 +615,8 @@ export function createStaffProfilePage({
       id: "banking",
       title: "اطلاعات بانکی",
       fields: profile.banking
-    })
+    }),
+    createCompensationSection(documentRef, profile.compensation)
   ];
 
   page.append(pageHeader, demoNotice, summaryCard, ...sections);

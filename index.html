@@ -3,173 +3,92 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.3.0">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.3.0">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.3.0">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.3.0">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.3.0">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.3.0">
-    <title>پیش‌نمایش مرحله‌ای | سامانه رفاهی کارکنان ایساکو</title>
+    <meta name="application-version" content="1.4.0">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.4.0">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.4.0">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.4.0">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.4.0">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.4.0">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.4.0">
+    <title>ورود | سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
-    <main id="app" class="component-preview" aria-label="پیش‌نمایش یکپارچه سامانه">
-      <div class="component-preview__shell">
-        <header class="component-preview__header">
-          <div class="component-preview__brand">
-            <div class="component-preview__brand-mark" aria-hidden="true">ISACO</div>
-            <div>
-              <p class="component-preview__eyebrow">سامانه رفاهی کارکنان</p>
-              <h1 class="component-preview__title">پیش‌نمایش یکپارچه سامانه ایساکو</h1>
-            </div>
-          </div>
-          <span class="component-preview__version" dir="ltr">v1.3.0</span>
+    <main id="app" class="login-preview" aria-label="پیش‌نمایش صفحه ورود سامانه رفاهی ایساکو">
+      <div class="login-preview__shell">
+        <header class="login-preview__brand">
+          <div class="login-preview__logo" aria-hidden="true">ISACO</div>
+          <p class="login-preview__eyebrow">سامانه رفاهی کارکنان</p>
+          <h1 class="login-preview__title">سامانه رفاهی ایساکو</h1>
+          <p class="login-preview__subtitle">برای ادامه، وارد حساب کاربری خود شوید.</p>
         </header>
 
-        <section class="component-preview__intro" aria-labelledby="preview-intro-title">
-          <h2 id="preview-intro-title">خروجی قابل بررسی تا این مرحله</h2>
-          <p>
-            در این صفحه اجزایی را که تاکنون ساخته‌ایم کنار هم می‌بینی؛
-            هم استایل دکمه‌ها و هم فیلدهای فرم در یک چیدمان واحد نمایش داده شده‌اند.
-          </p>
-          <p class="component-preview__notice">
-            این محیط برای بررسی ظاهر اجزاست. اطلاعاتی که در فیلدها وارد می‌کنی ذخیره یا ارسال نمی‌شوند
-            و دکمه‌های نمونه نیز فرایند عملیاتی ندارند.
-          </p>
-        </section>
+        <section class="card card--accent login-preview__card" aria-labelledby="login-card-title">
+          <header class="card__header login-preview__card-header">
+            <h2 id="login-card-title">ورود به سامانه</h2>
+            <p>اطلاعات کاربری خود را وارد کنید.</p>
+          </header>
 
-        <div class="component-preview__grid">
-          <section class="component-preview__section" id="button-examples" aria-labelledby="button-examples-title">
-            <div class="component-preview__section-heading">
-              <div>
-                <h2 id="button-examples-title">نمونه دکمه‌ها</h2>
-                <p>گونه‌ها و اندازه‌های آماده‌شده</p>
-              </div>
-            </div>
-
-            <div class="component-preview__samples">
-              <p class="component-preview__sample-label">سبک دکمه</p>
-              <a class="button button--primary" href="#form-fields">دکمه اصلی</a>
-              <a class="button button--secondary" href="#form-fields">دکمه ثانویه</a>
-              <a class="button button--outline" href="#form-fields">دکمه دورخط</a>
-            </div>
-
-            <div class="component-preview__samples">
-              <p class="component-preview__sample-label">اندازه دکمه</p>
-              <a class="button button--primary button--small" href="#form-fields">کوچک</a>
-              <a class="button button--primary" href="#form-fields">معمولی</a>
-              <a class="button button--primary button--large" href="#form-fields">بزرگ</a>
-            </div>
-
-            <div class="component-preview__samples">
-              <p class="component-preview__sample-label">حالت تمام‌عرض و غیرفعال</p>
-              <div class="component-preview__button-block">
-                <a class="button button--primary button--block" href="#form-fields">نمونه دکمه تمام‌عرض</a>
-              </div>
-              <button class="button" type="button" disabled>دکمه غیرفعال</button>
-            </div>
-          </section>
-
-          <section class="component-preview__section" id="form-fields" aria-labelledby="form-fields-title">
-            <div class="component-preview__section-heading">
-              <div>
-                <h2 id="form-fields-title">نمونه فیلدهای فرم</h2>
-                <p>برچسب، ورودی، راهنما و حالت‌های مختلف</p>
-              </div>
-            </div>
-
-            <div class="component-preview__fields">
+          <div class="card__body">
+            <form class="login-preview__form" aria-describedby="login-preview-note">
               <div class="form-field">
-                <label class="form-field__label" for="preview-username">
-                  نام کاربری
-                  <span class="form-field__required" aria-hidden="true">*</span>
-                </label>
+                <label class="form-field__label" for="login-username">نام کاربری</label>
                 <input
                   class="form-field__control"
-                  id="preview-username"
-                  name="preview-username"
+                  id="login-username"
+                  name="username"
                   type="text"
                   placeholder="کد ملی"
-                  autocomplete="off"
-                  required
+                  autocomplete="username"
                 >
-                <p class="form-field__hint">عنوان فیلد جدا از متن راهنمای داخل آن نمایش داده می‌شود.</p>
               </div>
 
               <div class="form-field">
-                <label class="form-field__label" for="preview-password">رمز عبور</label>
-                <input
-                  class="form-field__control"
-                  id="preview-password"
-                  name="preview-password"
-                  type="password"
-                  placeholder="شناسنامه به اضافه شماره کارت"
-                  autocomplete="off"
-                >
-                <p class="form-field__hint">این ورودی صرفاً برای نمایش ظاهر فیلد است.</p>
+                <label class="form-field__label" for="login-password">رمز عبور</label>
+                <div class="login-preview__password-row">
+                  <input
+                    class="form-field__control"
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    placeholder="شناسنامه به اضافه شماره کارت"
+                    autocomplete="current-password"
+                  >
+                  <button
+                    class="button button--outline login-preview__password-toggle"
+                    type="button"
+                    disabled
+                    aria-label="نمایش یا مخفی‌سازی رمز عبور؛ هنوز فعال نشده است"
+                  >◉</button>
+                </div>
               </div>
 
-              <div class="form-field">
-                <label class="form-field__label" for="preview-select">نوع درخواست</label>
-                <select class="form-field__control" id="preview-select" name="preview-select">
-                  <option value="">انتخاب کنید</option>
-                  <option value="hourly">مرخصی ساعتی</option>
-                  <option value="daily">مرخصی روزانه</option>
-                  <option value="mission">مأموریت</option>
-                </select>
-                <p class="form-field__hint">نمونه کنترل انتخابی</p>
+              <div class="login-preview__actions">
+                <button class="button button--primary button--block" type="submit" disabled>
+                  ورود به سامانه
+                </button>
+                <a class="login-preview__forgot" href="#login-preview-note">بازیابی رمز عبور</a>
               </div>
+            </form>
+          </div>
 
-              <div class="form-field">
-                <label class="form-field__label" for="preview-disabled">فیلد غیرفعال</label>
-                <input
-                  class="form-field__control"
-                  id="preview-disabled"
-                  type="text"
-                  value="این فیلد قابل ویرایش نیست"
-                  disabled
-                >
-                <p class="form-field__hint">نمایش وضعیت غیرفعال کنترل</p>
-              </div>
+          <footer class="card__footer login-preview__card-footer">
+            <p>اطلاعات ورود نمایشی: نام کاربری <strong>۱</strong> و رمز عبور <strong>۱</strong>.</p>
+          </footer>
+        </section>
 
-              <div class="form-field component-preview__field--wide">
-                <label class="form-field__label" for="preview-description">توضیحات</label>
-                <textarea
-                  class="form-field__control"
-                  id="preview-description"
-                  name="preview-description"
-                  rows="3"
-                  placeholder="توضیحات خود را وارد کنید..."
-                ></textarea>
-              </div>
+        <aside class="panel panel--brand" id="login-preview-note" aria-label="وضعیت پیاده‌سازی">
+          <p class="panel__content">
+            این صفحه، پیش‌نمایش طراحی واقعی ورود سامانه است. اعتبارسنجی، نمایش و مخفی‌سازی رمز و ورود موفق
+            در مرحله اختصاصی صفحه ورود فعال می‌شوند؛ در وضعیت فعلی دکمه ورود عمداً غیرفعال است.
+          </p>
+        </aside>
 
-              <div class="form-field component-preview__field--wide">
-                <label class="form-field__label" for="preview-error-input">نمونه فیلد دارای خطا</label>
-                <input
-                  class="form-field__control"
-                  id="preview-error-input"
-                  type="text"
-                  value="مقدار نمونه نامعتبر"
-                  aria-invalid="true"
-                  aria-describedby="preview-error-message"
-                >
-                <p class="form-field__error" id="preview-error-message">
-                  این پیام فقط برای نمایش حالت خطای فیلد است.
-                </p>
-              </div>
-            </div>
-
-            <p class="component-preview__field-note">
-              برای آزمایش حالت فوکوس، روی ورودی‌ها بزن یا با کلید Tab بین کنترل‌ها حرکت کن.
-            </p>
-          </section>
-        </div>
-
-        <footer class="component-preview__footer">
-          <span>پیش‌نمایش مرحله‌ای اجزای ساخته‌شده</span>
-          <span>نسخه نمایشی — بدون اتصال به سامانه‌های سازمانی</span>
+        <footer class="login-preview__footer">
+          <span>نسخه نمایشی سامانه رفاهی کارکنان ایساکو</span>
+          <span dir="ltr">v1.4.0</span>
         </footer>
       </div>
     </main>
-    <script type="module" src="./scripts/app/main.js?v=1.3.0"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.4.0"></script>
   </body>
 </html>

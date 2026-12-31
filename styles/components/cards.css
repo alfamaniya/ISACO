@@ -1,0 +1,91 @@
+/*
+ * ISACO — Reusable card and panel components
+ * پوسته‌های عمومی کارت و پنل برای استفاده در ماژول‌های سامانه.
+ * تمام رنگ‌ها فقط از توکن‌های مرکزی دریافت می‌شوند.
+ */
+
+.card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1.125rem;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.card--accent {
+  border-block-start: 4px solid var(--color-primary);
+}
+
+.card--compact {
+  border-radius: 0.875rem;
+}
+
+.card--interactive {
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.card--interactive:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.card--interactive:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.card__header {
+  padding: 1.25rem 1.5rem;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.card__body {
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.card__footer {
+  padding: 1rem 1.5rem;
+  border-block-start: 1px solid var(--color-divider);
+  background: var(--color-surface-muted);
+}
+
+.panel {
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+.panel--brand {
+  border-color: var(--color-primary-subtle);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.panel__title {
+  margin: 0 0 0.375rem;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.panel__content {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card--interactive {
+    transition: none;
+  }
+
+  .card--interactive:hover {
+    transform: none;
+  }
+}

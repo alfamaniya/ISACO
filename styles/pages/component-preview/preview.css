@@ -189,3 +189,55 @@
     transition: none;
   }
 }
+
+
+.app-shell-preview__page-switcher {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  margin-block: 0 1rem;
+}
+
+.app-shell-preview__page-switcher-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.app-shell-preview__page-button {
+  min-height: 2.55rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-shell-preview__page-button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.app-shell-preview__page-button:hover {
+  border-color: var(--color-primary);
+}
+
+.app-shell-preview__page-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.app-shell-preview__page-switcher-note {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.8;
+  text-align: center;
+}

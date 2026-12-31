@@ -73,6 +73,61 @@ for (const scenario of successScenarios) {
   });
 }
 
+test("صفحه ورود بدون متن راهنما و اعتبارنامه نمایشی نمایش داده می‌شود", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator(".login-preview__card-footer")).toHaveCount(0);
+  await expect(page.locator(".login-preview__forgot")).toHaveCount(0);
+  await expect(page.locator(".login-preview__subtitle")).toHaveCount(0);
+  await expect(page.locator(".login-preview__card-header p")).toHaveCount(0);
+  await expect(page.locator("#login-preview-note")).toBeHidden();
+  const passwordToggle = page.locator(".login-preview__password-toggle");
+  await expect(passwordToggle.locator("svg")).toBeVisible();
+  const toggleIsInsidePasswordField = await page.locator("#login-password")
+    .evaluate((input) => {
+      const inputBox = input.getBoundingClientRect();
+      const toggleBox = input.parentElement
+        .querySelector(".login-preview__password-toggle")
+        .getBoundingClientRect();
+
+      return (
+        toggleBox.left >= inputBox.left &&
+        toggleBox.right <= inputBox.right &&
+        toggleBox.top >= inputBox.top &&
+        toggleBox.bottom <= inputBox.bottom
+      );
+    });
+  expect(toggleIsInsidePasswordField).toBe(true);
+  await passwordToggle.click();
+  await expect(page.locator("#login-password")).toHaveAttribute("type", "text");
+  await expect(passwordToggle).toHaveAttribute("aria-pressed", "true");
+  await expect(passwordToggle).toHaveAccessibleName("مخفی‌سازی رمز عبور");
+  await expect(passwordToggle.locator("svg")).toBeVisible();
+  await expect(page.locator("#login-preview-note")).toHaveAttribute(
+    "aria-live",
+    "polite"
+  );
+});
+
+test("پیام‌های خطای ورود باعث جابه‌جایی کارت نمی‌شوند", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+
+  const card = page.locator(".login-preview__card");
+  const initialCardBox = await card.boundingBox();
+  await page.getByRole("button", { name: "ورود به سامانه" }).click();
+
+  await expect(page.locator("#login-preview-note")).toBeVisible();
+  await expect(page.locator("#login-username-error")).toBeVisible();
+  await expect(page.locator("#login-password-error")).toBeVisible();
+  expect(await card.boundingBox()).toMatchObject({
+    x: initialCardBox.x,
+    y: initialCardBox.y,
+    width: initialCardBox.width,
+    height: initialCardBox.height
+  });
+});
+
 test("نوار پنج‌گزینه‌ای در بالای صفحه ثابت می‌ماند", async ({ page }) => {
   const errors = collectJavaScriptErrors(page);
 
@@ -290,9 +345,13 @@ for (const scenario of invalidCredentialScenarios) {
     await submitLogin(page, "click");
 
     await expectLoginRejected(page);
-    await expect(page.locator("#login-preview-note")).toContainText(
+    const statusNote = page.locator("#login-preview-note");
+    await expect(statusNote).toBeVisible();
+    await expect(statusNote).toContainText(
       "نام کاربری یا رمز عبور اشتباه است."
     );
+    await page.locator("#login-username").fill("1");
+    await expect(statusNote).toBeHidden();
     expect(errors, "خطای JavaScript نباید در ورود ناموفق رخ دهد.").toEqual([]);
   });
 }
@@ -328,9 +387,9 @@ for (const scenario of emptyFieldScenarios) {
     await submitLogin(page, "click");
 
     await expectLoginRejected(page);
-    await expect(page.locator("#login-preview-note")).toContainText(
-      scenario.message
-    );
+    const statusNote = page.locator("#login-preview-note");
+    await expect(statusNote).toBeVisible();
+    await expect(statusNote).toContainText(scenario.message);
     expect(errors, "خطای JavaScript نباید در اعتبارسنجی فیلد خالی رخ دهد.")
       .toEqual([]);
   });

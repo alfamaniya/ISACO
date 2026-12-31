@@ -71,6 +71,7 @@ export function initializeDemoCredentialsValidation(documentRef = document) {
   form.dataset.demoCredentialsChecked = "false";
 
   function clearCredentialError() {
+    statusNote.hidden = true;
     statusNote.classList.remove("status-message--error");
     statusNote.classList.add("status-message--info");
     statusNote.setAttribute("role", "status");
@@ -88,6 +89,7 @@ export function initializeDemoCredentialsValidation(documentRef = document) {
     statusTitle.textContent = "ورود ناموفق";
     statusText.textContent = INVALID_CREDENTIALS_MESSAGE;
     statusMarker.textContent = "!";
+    statusNote.hidden = false;
   }
 
   function resetCredentialResult() {

@@ -79,9 +79,11 @@ export function initializeEmptyFieldValidation(documentRef = document) {
     statusTitle.textContent = "تکمیل اطلاعات";
     statusText.textContent = message;
     statusMarker.textContent = "!";
+    statusNote.hidden = false;
   }
 
   function restoreInitialStatus() {
+    statusNote.hidden = true;
     statusNote.classList.remove("status-message--error");
     statusNote.classList.add("status-message--info");
     statusNote.setAttribute("role", "status");

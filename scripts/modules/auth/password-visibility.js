@@ -20,7 +20,6 @@ export function initializePasswordVisibility(documentRef = document) {
   toggleButton.setAttribute("aria-controls", PASSWORD_INPUT_ID);
   toggleButton.setAttribute("aria-pressed", "false");
   toggleButton.setAttribute("aria-label", "نمایش رمز عبور");
-  toggleButton.textContent = "◎";
 
   toggleButton.addEventListener("click", () => {
     const shouldReveal = passwordInput.type === "password";
@@ -31,7 +30,6 @@ export function initializePasswordVisibility(documentRef = document) {
       "aria-label",
       shouldReveal ? "مخفی‌سازی رمز عبور" : "نمایش رمز عبور"
     );
-    toggleButton.textContent = shouldReveal ? "◉" : "◎";
   });
 
   return toggleButton;

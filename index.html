@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="application-version" content="1.29.2">
-    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/base/base.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/components/cards.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/components/forms.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/auth/login.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/staff-profile/staff-profile.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/clothing-sizes/clothing-sizes.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/staff-lunch/staff-lunch.css?v=1.29.2">
-    <link rel="stylesheet" href="./styles/pages/consumer-cooperative/consumer-cooperative.css?v=1.29.2">
+    <meta name="application-version" content="1.29.9">
+    <link rel="stylesheet" href="./styles/tokens/colors.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/base/base.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/components/cards.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/components/buttons.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/components/forms.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/components/status-messages.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/component-preview/preview.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/auth/login.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/layouts/app-shell/app-shell.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/staff-profile/staff-profile.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/clothing-sizes/clothing-sizes.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/staff-lunch/staff-lunch.css?v=1.29.9">
+    <link rel="stylesheet" href="./styles/pages/consumer-cooperative/consumer-cooperative.css?v=1.29.9">
     <title>پیش‌نمایش سامانه رفاهی کارکنان ایساکو</title>
   </head>
   <body>
@@ -26,20 +26,17 @@
           <header class="login-preview__brand">
             <div class="login-preview__logo" aria-hidden="true">ISACO</div>
             <div class="login-preview__brand-copy">
-              <p class="login-preview__eyebrow">سامانه رفاهی کارکنان</p>
               <h1 class="login-preview__title">سامانه رفاهی ایساکو</h1>
-              <p class="login-preview__subtitle">برای ادامه، وارد حساب کاربری خود شوید.</p>
             </div>
           </header>
 
           <section class="card card--accent login-preview__card" aria-labelledby="login-card-title">
             <header class="card__header login-preview__card-header">
               <h2 id="login-card-title">ورود به سامانه</h2>
-              <p>اطلاعات کاربری خود را وارد کنید.</p>
             </header>
 
             <div class="card__body">
-              <form class="login-preview__form" aria-describedby="login-preview-note" novalidate>
+              <form class="login-preview__form" novalidate>
                 <div class="form-field">
                   <label class="form-field__label" for="login-username">نام کاربری</label>
                   <input
@@ -63,7 +60,7 @@
                       id="login-password"
                       name="password"
                       type="password"
-                      placeholder="شناسنامه به اضافه شماره کارت"
+                      placeholder="رمز عبور خود را وارد کنید"
                       autocomplete="current-password"
                       aria-describedby="login-password-error"
                       required
@@ -74,7 +71,13 @@
                       aria-controls="login-password"
                       aria-pressed="false"
                       aria-label="نمایش رمز عبور"
-                    >◎</button>
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+                        <circle cx="12" cy="12" r="2.75" />
+                        <path class="login-preview__password-toggle-slash" d="m4 4 16 16" />
+                      </svg>
+                    </button>
                   </div>
                   <p class="form-field__error" id="login-password-error" hidden></p>
                 </div>
@@ -83,19 +86,15 @@
                   <button class="button button--primary button--block" type="submit">
                     ورود به سامانه
                   </button>
-                  <a class="login-preview__forgot" href="#login-preview-note">بازیابی رمز عبور</a>
                 </div>
               </form>
             </div>
-
-            <footer class="card__footer login-preview__card-footer">
-              <p>اطلاعات ورود نمایشی: نام کاربری <strong>۱</strong> و رمز عبور <strong>۱</strong>.</p>
-            </footer>
           </section>
 
           <aside
-            class="status-message status-message--info"
+            class="login-preview__status status-message status-message--info"
             id="login-preview-note"
+            hidden
             role="status"
             aria-live="polite"
             aria-label="اطلاع‌رسانی وضعیت پیش‌نمایش"
@@ -109,10 +108,6 @@
             </div>
           </aside>
 
-          <footer class="login-preview__footer">
-            <span>سامانه رفاهی کارکنان ایساکو</span>
-            <span dir="ltr">v1.29.2</span>
-          </footer>
         </div>
       </section>
 
@@ -124,6 +119,6 @@
       </section>
     </main>
 
-    <script type="module" src="./scripts/app/main.js?v=1.29.2"></script>
+    <script type="module" src="./scripts/app/main.js?v=1.29.9"></script>
   </body>
 </html>

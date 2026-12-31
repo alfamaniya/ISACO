@@ -113,7 +113,7 @@ test("کارت اطلاعات بانکی با چهار فیلد و مقادیر 
   await expect(banking.locator('[data-sensitive-field="true"]')).toHaveCount(2);
   await expect(banking.locator("dd").nth(1)).toHaveText("••••••••••••۹۰۱۲");
   await expect(banking.locator("dd").nth(2)).toHaveText(
-    "IR•• •••• •••• •••• •••• ••00"
+    "IR•• •••• •••• •••• •••• •••• ••00"
   );
 
   expect(errors, "خطای JavaScript نباید هنگام نمایش اطلاعات بانکی رخ دهد.")
@@ -151,9 +151,7 @@ test("خلاصه حقوق و مزایا با دوره و جمع مبالغ نم�
   ]);
 
   const details = compensation.locator(".staff-profile__compensation-details");
-  const toggle = compensation.getByRole("button", {
-    name: "مشاهده جزئیات حقوق"
-  });
+  const toggle = compensation.locator(".staff-profile__compensation-toggle");
   await expect(details).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();

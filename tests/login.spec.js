@@ -683,13 +683,45 @@ test("پیش‌نمایش بین صفحات جابه‌جا می‌شود و ا�
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       itemColumns: columns(".clothing-sizes__list"),
-      sizeColumns: columns(".clothing-sizes__options")
+      sizeColumns: columns(".clothing-sizes__options"),
+      itemNameAboveOptions: (() => {
+        const name = document.querySelector(".clothing-sizes__item-name");
+        const options = document.querySelector(".clothing-sizes__options");
+        return name.getBoundingClientRect().bottom <= options.getBoundingClientRect().top;
+      })(),
+      itemNameCentered: (() => {
+        const name = document.querySelector(".clothing-sizes__item-name");
+        const item = document.querySelector(".clothing-sizes__item");
+        const nameRect = name.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+        return Math.abs(
+          (nameRect.left + nameRect.width / 2) -
+          (itemRect.left + itemRect.width / 2)
+        ) < 2;
+      })()
     };
   });
 
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
   expect(layout.itemColumns).toBe(1);
-  expect(layout.sizeColumns).toBe(3);
+  expect(layout.sizeColumns).toBe(9);
+  expect(layout.itemNameAboveOptions).toBe(true);
+  expect(layout.itemNameCentered).toBe(true);
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  const narrowLayout = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    sizeColumns: getComputedStyle(
+      document.querySelector(".clothing-sizes__options")
+    ).gridTemplateColumns.trim().split(/\s+/).length,
+    sizeLabelsFit: Array.from(
+      document.querySelectorAll(".clothing-sizes__option-label")
+    ).every((label) => label.scrollWidth <= label.clientWidth)
+  }));
+  expect(narrowLayout.documentWidth).toBeLessThanOrEqual(narrowLayout.viewportWidth);
+  expect(narrowLayout.sizeColumns).toBe(9);
+  expect(narrowLayout.sizeLabelsFit).toBe(true);
 
   await staffButton.click();
   await expect(page.locator('[data-page="staff-profile"]')).toBeVisible();

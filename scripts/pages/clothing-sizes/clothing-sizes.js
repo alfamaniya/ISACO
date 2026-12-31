@@ -101,10 +101,16 @@ function createClothingItemRow(documentRef, item, sizes, onSelectionChange) {
     "fieldset",
     "clothing-sizes__fieldset"
   );
+  const name = createElement(
+    documentRef,
+    "span",
+    "clothing-sizes__item-name",
+    item.label
+  );
   const legend = createElement(
     documentRef,
     "legend",
-    "clothing-sizes__item-name",
+    "clothing-sizes__legend",
     item.label
   );
   const options = createElement(
@@ -129,7 +135,7 @@ function createClothingItemRow(documentRef, item, sizes, onSelectionChange) {
   });
 
   fieldset.append(legend, options);
-  row.append(fieldset);
+  row.append(name, fieldset);
   return row;
 }
 

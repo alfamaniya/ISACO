@@ -226,3 +226,155 @@
     font-size: 0.76rem;
   }
 }
+
+
+/* کاتالوگ کالا، کارت‌ها و فیلتر دسته‌بندی — R8.4 تا R8.6 */
+.consumer-cooperative__catalog {
+  display: grid;
+  min-width: 0;
+  gap: 0.85rem;
+}
+
+.consumer-cooperative__category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.consumer-cooperative__category-filter {
+  min-height: 2.7rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.consumer-cooperative__category-filter[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.consumer-cooperative__category-filter:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.consumer-cooperative__catalog-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.consumer-cooperative__product-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.consumer-cooperative__product-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 0.42rem;
+  padding: 1rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.consumer-cooperative__product-category {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.consumer-cooperative__product-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.consumer-cooperative__product-unit {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.consumer-cooperative__product-price {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.consumer-cooperative__product-stock,
+.consumer-cooperative__product-installment {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.8;
+}
+
+.consumer-cooperative__product-stock {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.consumer-cooperative__product-stock--available {
+  color: var(--color-success);
+}
+
+.consumer-cooperative__product-stock--limited {
+  color: var(--color-warning);
+}
+
+.consumer-cooperative__product-stock--unavailable {
+  color: var(--color-danger);
+}
+
+.consumer-cooperative__product-installment {
+  color: var(--color-text-secondary);
+}
+
+.consumer-cooperative__catalog-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.75rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .consumer-cooperative__product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .consumer-cooperative__product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consumer-cooperative__category-filter {
+    flex: 1 1 auto;
+  }
+}

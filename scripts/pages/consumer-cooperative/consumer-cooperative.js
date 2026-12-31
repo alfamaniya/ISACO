@@ -1,5 +1,5 @@
 /**
- * پوسته نمایشی تعاونی مصرف، خلاصه خرید و اقساط و ناوبری سه‌بخشی.
+ * صفحه نمایشی تعاونی مصرف با خلاصه، کاتالوگ کالا و ناوبری سه‌بخشی.
  * تمام داده‌ها محلی و ساختگی هستند؛ این ماژول خرید یا پرداخت واقعی انجام نمی‌دهد.
  */
 
@@ -8,7 +8,7 @@ const TAB_ITEMS = Object.freeze([
     id: "catalog",
     label: "اقلام قابل دریافت",
     title: "اقلام قابل دریافت",
-    message: "فهرست کالاها، دسته‌بندی، جست‌وجو و جزئیات درخواست در مراحل R8.4 تا R8.15 تکمیل می‌شوند."
+    message: "کالاهای نمونه با دسته‌بندی، واحد عرضه، قیمت و وضعیت موجودی نمایش داده می‌شوند؛ جست‌وجو و جزئیات در مراحل بعدی افزوده می‌شوند."
   }),
   Object.freeze({
     id: "purchases",
@@ -185,42 +185,192 @@ function createOverview(documentRef, overview) {
   return section;
 }
 
-function createTabPanelContent(documentRef, item) {
-  const content = createElement(
+function validateCatalog(categories, products) {
+  if (!Array.isArray(categories) || categories.length === 0 || !Array.isArray(products)) {
+    throw new TypeError("دسته‌بندی‌ها و فهرست کالاهای تعاونی باید آرایه معتبر باشند.");
+  }
+
+  const categoryIds = new Set();
+  categories.forEach((category) => {
+    if (
+      !category ||
+      typeof category.id !== "string" ||
+      !category.id.trim() ||
+      typeof category.label !== "string" ||
+      !category.label.trim() ||
+      categoryIds.has(category.id)
+    ) {
+      throw new TypeError("شناسه و عنوان دسته‌بندی کالا باید معتبر و یکتا باشند.");
+    }
+    categoryIds.add(category.id);
+  });
+
+  const productIds = new Set();
+  products.forEach((product) => {
+    if (
+      !product ||
+      typeof product.id !== "string" ||
+      !product.id.trim() ||
+      productIds.has(product.id) ||
+      typeof product.name !== "string" ||
+      !product.name.trim() ||
+      !categoryIds.has(product.categoryId) ||
+      typeof product.unitLabel !== "string" ||
+      !product.unitLabel.trim() ||
+      typeof product.stockUnitLabel !== "string" ||
+      !product.stockUnitLabel.trim() ||
+      !Number.isSafeInteger(product.unitPrice) ||
+      product.unitPrice <= 0 ||
+      !Number.isSafeInteger(product.stockQuantity) ||
+      product.stockQuantity < 0 ||
+      typeof product.installmentEligible !== "boolean"
+    ) {
+      throw new TypeError("مشخصات هر کالای نمونه باید معتبر و کامل باشند.");
+    }
+    productIds.add(product.id);
+  });
+}
+
+function getStockState(product) {
+  if (product.stockQuantity === 0) {
+    return { key: "unavailable", label: "ناموجود (نمونه)" };
+  }
+  if (product.stockQuantity <= 2) {
+    return { key: "limited", label: "موجودی محدود (نمونه)" };
+  }
+  return { key: "available", label: "موجود (نمونه)" };
+}
+
+function createProductCard(documentRef, product, category) {
+  const card = createElement(documentRef, "article", "consumer-cooperative__product-card");
+  card.dataset.productCard = product.id;
+  card.dataset.productCategory = product.categoryId;
+
+  const categoryLabel = createElement(documentRef, "p", "consumer-cooperative__product-category", category.label);
+  const title = createElement(documentRef, "h5", "consumer-cooperative__product-title", product.name);
+  const unit = createElement(documentRef, "p", "consumer-cooperative__product-unit", "واحد قیمت‌گذاری: " + product.unitLabel);
+  const price = createElement(documentRef, "p", "consumer-cooperative__product-price", formatMoney(product.unitPrice));
+  const stockState = getStockState(product);
+  const stock = createElement(
     documentRef,
-    "div",
-    "consumer-cooperative__panel-content"
+    "p",
+    "consumer-cooperative__product-stock consumer-cooperative__product-stock--" + stockState.key,
+    stockState.label + " · " + MONEY_FORMATTER.format(product.stockQuantity) + " " + product.stockUnitLabel
+  );
+  stock.dataset.productStock = stockState.key;
+  const installment = createElement(
+    documentRef,
+    "p",
+    "consumer-cooperative__product-installment",
+    product.installmentEligible
+      ? "امکان دریافت قسطی (نمونه)"
+      : "دریافت قسطی در این نمونه تعریف نشده"
   );
 
+  card.append(categoryLabel, title, unit, price, stock, installment);
+  return card;
+}
+
+function createCatalogContent(documentRef, categories, products) {
+  const section = createElement(documentRef, "section", "consumer-cooperative__catalog");
+  section.dataset.cooperativeCatalog = "true";
+
+  const filterGroup = createElement(documentRef, "div", "consumer-cooperative__category-filters");
+  filterGroup.setAttribute("role", "group");
+  filterGroup.setAttribute("aria-label", "فیلتر دسته‌بندی کالاها");
+
+  const filters = [
+    { id: "all", label: "همه اقلام" },
+    ...categories.map((category) => ({ id: category.id, label: category.label }))
+  ];
+  const filterButtons = filters.map((filter, index) => {
+    const button = createElement(documentRef, "button", "consumer-cooperative__category-filter", filter.label);
+    button.type = "button";
+    button.dataset.categoryFilter = filter.id;
+    button.setAttribute("aria-pressed", String(index === 0));
+    return button;
+  });
+
+  const resultCount = createElement(documentRef, "p", "consumer-cooperative__catalog-count", "");
+  resultCount.setAttribute("role", "status");
+  resultCount.setAttribute("aria-live", "polite");
+  resultCount.dataset.catalogCount = "true";
+
+  const grid = createElement(documentRef, "div", "consumer-cooperative__product-grid");
+  grid.dataset.productGrid = "true";
+
+  function renderProducts(categoryId) {
+    const visibleProducts = categoryId === "all"
+      ? products
+      : products.filter((product) => product.categoryId === categoryId);
+
+    filterButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.categoryFilter === categoryId));
+    });
+    resultCount.textContent = MONEY_FORMATTER.format(visibleProducts.length) + " قلم نمونه";
+
+    if (visibleProducts.length === 0) {
+      const empty = createElement(
+        documentRef,
+        "p",
+        "consumer-cooperative__catalog-empty",
+        "در این دسته‌بندی کالای نمونه‌ای برای نمایش وجود ندارد."
+      );
+      empty.setAttribute("role", "status");
+      grid.replaceChildren(empty);
+      return;
+    }
+
+    grid.replaceChildren(
+      ...visibleProducts.map((product) => {
+        const category = categories.find((item) => item.id === product.categoryId);
+        return createProductCard(documentRef, product, category);
+      })
+    );
+  }
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => renderProducts(button.dataset.categoryFilter));
+  });
+
+  filterGroup.append(...filterButtons);
+  section.append(filterGroup, resultCount, grid);
+  renderProducts("all");
+  return section;
+}
+
+function createTabPanelContent(documentRef, item, catalog) {
+  const content = createElement(documentRef, "div", "consumer-cooperative__panel-content");
   const eyebrow = createElement(
     documentRef,
     "p",
     "consumer-cooperative__panel-eyebrow",
-    "بخش در حال تکمیل"
+    item.id === "catalog" ? "فهرست کالاهای نمونه" : "بخش در حال تکمیل"
   );
-  const heading = createElement(
-    documentRef,
-    "h4",
-    "consumer-cooperative__panel-title",
-    item.title
-  );
-  const message = createElement(
-    documentRef,
-    "p",
-    "consumer-cooperative__panel-message",
-    item.message
-  );
-  message.dataset.cooperativePanelMessage = "true";
+  const heading = createElement(documentRef, "h4", "consumer-cooperative__panel-title", item.title);
+  content.append(eyebrow, heading);
 
-  const note = createElement(
-    documentRef,
-    "p",
-    "consumer-cooperative__panel-note",
-    "این پیش‌نمایش فقط برای بررسی رابط کاربری است؛ هیچ درخواست، خرید، تحویل یا پرداخت واقعی انجام نمی‌شود."
-  );
-  note.setAttribute("role", "note");
-
-  content.append(eyebrow, heading, message, note);
+  if (item.id === "catalog") {
+    const introduction = createElement(
+      documentRef,
+      "p",
+      "consumer-cooperative__panel-message",
+      "قیمت، واحد عرضه و موجودی هر قلم صرفاً برای نمایش رابط کاربری و به‌صورت ساختگی ثبت شده‌اند."
+    );
+    introduction.dataset.cooperativePanelMessage = "true";
+    content.append(introduction, createCatalogContent(documentRef, catalog.categories, catalog.products));
+  } else {
+    const message = createElement(documentRef, "p", "consumer-cooperative__panel-message", item.message);
+    message.dataset.cooperativePanelMessage = "true";
+    const note = createElement(
+      documentRef,
+      "p",
+      "consumer-cooperative__panel-note",
+      "این پیش‌نمایش فقط برای بررسی رابط کاربری است؛ هیچ درخواست، خرید، تحویل یا پرداخت واقعی انجام نمی‌شود."
+    );
+    note.setAttribute("role", "note");
+    content.append(message, note);
+  }
   return content;
 }
 
@@ -264,13 +414,16 @@ function createSectionNavigation(documentRef) {
  */
 export function createConsumerCooperativePage({
   documentRef = document,
-  overview
+  overview,
+  categories,
+  products
 } = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function") {
     throw new TypeError("برای ساخت صفحه تعاونی، یک سند معتبر لازم است.");
   }
 
   validateOverview(overview);
+  validateCatalog(categories, products);
 
   const page = createElement(
     documentRef,
@@ -306,7 +459,7 @@ export function createConsumerCooperativePage({
     documentRef,
     "p",
     "consumer-cooperative__description",
-    "نمای کلی خریدهای نمونه و وضعیت اقساط در یک نگاه."
+    "نمای کلی خریدهای نمونه و اقلام قابل دریافت در یک نگاه."
   );
   header.append(eyebrow, title, description);
 
@@ -314,7 +467,7 @@ export function createConsumerCooperativePage({
     documentRef,
     "aside",
     "consumer-cooperative__notice",
-    "همه مبلغ‌ها، تعدادها و تاریخ‌های این بخش ساختگی هستند و از سامانه مالی یا انبار دریافت نمی‌شوند."
+    "همه کالاها، قیمت‌ها، تعدادهای موجودی و اطلاعات مالی این بخش ساختگی هستند و از سامانه مالی یا انبار دریافت نمی‌شوند."
   );
   notice.setAttribute("role", "note");
 
@@ -350,7 +503,9 @@ export function createConsumerCooperativePage({
 
     panel.setAttribute("aria-labelledby", buttons[index].id);
     panel.dataset.activeSection = item.id;
-    panel.replaceChildren(createTabPanelContent(documentRef, item));
+    panel.replaceChildren(
+      createTabPanelContent(documentRef, item, { categories, products })
+    );
 
     if (shouldFocus) {
       buttons[index].focus();

@@ -150,6 +150,7 @@ test("چیدمان تعاونی در عرض ۳۹۰ پیکسل بدون پیما�
       metrics: metrics?.scrollWidth ?? 0,
       tabs: tabs?.scrollWidth ?? 0,
       panel: panel?.scrollWidth ?? 0,
+      productGrid: document.querySelector(".consumer-cooperative__product-grid")?.scrollWidth ?? 0,
       metricColumns: metrics
         ? getComputedStyle(metrics).gridTemplateColumns.trim().split(/\s+/).length
         : 0
@@ -161,6 +162,72 @@ test("چیدمان تعاونی در عرض ۳۹۰ پیکسل بدون پیما�
   expect(layout.metrics).toBeLessThanOrEqual(layout.viewport);
   expect(layout.tabs).toBeLessThanOrEqual(layout.viewport);
   expect(layout.panel).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.productGrid).toBeLessThanOrEqual(layout.viewport);
   expect(layout.metricColumns).toBe(1);
   expect(errors, "نباید هنگام چیدمان موبایل تعاونی خطای JavaScript رخ دهد.").toEqual([]);
+});
+
+test("داده مستقل کالاها دسته، واحد، قیمت و موجودی نمونه معتبر دارد", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openCooperativePreview(page);
+
+  const panel = page.locator("[data-cooperative-panel]");
+  const catalog = panel.locator("[data-cooperative-catalog]");
+  const cards = catalog.locator("[data-product-card]");
+  await expect(cards).toHaveCount(10);
+  await expect(cards.first()).toContainText("مرغ و گوشت");
+  await expect(cards.first()).toContainText("هر کیلوگرم");
+  await expect(cards.first()).toContainText("۱۴۵٬۰۰۰ تومان");
+  await expect(cards.first()).toContainText("موجود (نمونه)");
+  await expect(cards.first()).toContainText("امکان دریافت قسطی (نمونه)");
+
+  const unavailable = catalog.locator('[data-product-card="lentils"]');
+  await expect(unavailable).toContainText("ناموجود (نمونه)");
+  await expect(unavailable).toContainText("۱۶۵٬۰۰۰ تومان");
+  await expect(catalog.locator("[data-catalog-count]")).toContainText("۱۰ قلم نمونه");
+  expect(errors, "نباید هنگام نمایش داده کالاهای نمونه خطای JavaScript رخ دهد.").toEqual([]);
+});
+
+test("فیلتر دسته‌بندی همه دسته‌ها را با وضعیت انتخاب دسترس‌پذیر نشان می‌دهد", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openCooperativePreview(page);
+
+  const filters = page.getByRole("group", { name: "فیلتر دسته‌بندی کالاها" }).getByRole("button");
+  await expect(filters).toHaveCount(6);
+  await expect(filters).toHaveText([
+    "همه اقلام",
+    "مرغ و گوشت",
+    "برنج، حبوبات و غلات",
+    "روغن و سایر اقلام خوراکی",
+    "مواد شوینده و بهداشتی",
+    "سایر کالاهای مصرفی"
+  ]);
+  await expect(filters.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(filters.nth(1)).toHaveAttribute("aria-pressed", "false");
+  expect(errors, "نباید هنگام ساخت فیلتر دسته‌بندی خطای JavaScript رخ دهد.").toEqual([]);
+});
+
+test("فیلتر دسته‌بندی فقط کالاهای همان گروه را نمایش می‌دهد و قابل بازگشت است", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await openCooperativePreview(page);
+
+  const panel = page.locator("[data-cooperative-panel]");
+  const filters = page.getByRole("group", { name: "فیلتر دسته‌بندی کالاها" });
+  const cards = panel.locator("[data-product-card]");
+
+  await filters.getByRole("button", { name: "مواد شوینده و بهداشتی" }).click();
+  await expect(filters.getByRole("button", { name: "مواد شوینده و بهداشتی" })).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toHaveAttribute("data-product-category", "hygiene");
+  await expect(cards.nth(1)).toHaveAttribute("data-product-category", "hygiene");
+  await expect(panel.locator("[data-catalog-count]")).toContainText("۲ قلم نمونه");
+
+  await filters.getByRole("button", { name: "برنج، حبوبات و غلات" }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toHaveAttribute("data-product-category", "grains");
+
+  await filters.getByRole("button", { name: "همه اقلام" }).click();
+  await expect(cards).toHaveCount(10);
+  await expect(filters.getByRole("button", { name: "همه اقلام" })).toHaveAttribute("aria-pressed", "true");
+  expect(errors, "نباید هنگام فیلترکردن دسته‌ها خطای JavaScript رخ دهد.").toEqual([]);
 });

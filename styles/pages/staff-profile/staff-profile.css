@@ -1,0 +1,153 @@
+/*
+ * ISACO — Staff profile preview
+ * همه رنگ‌ها از توکن‌های مرکزی دریافت می‌شوند.
+ */
+
+.staff-profile {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  align-content: start;
+}
+
+.staff-profile__header {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.staff-profile__eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.staff-profile__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.6;
+}
+
+.staff-profile__description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.staff-profile__demo-notice {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.staff-profile__summary {
+  display: grid;
+  width: min(100%, 48rem);
+  justify-items: center;
+  gap: 0.9rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.staff-profile__avatar {
+  display: grid;
+  width: 4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.staff-profile__identity {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+
+.staff-profile__name {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.staff-profile__job-title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.staff-profile__fields {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.staff-profile__field {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.8rem 0.6rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 0.75rem;
+  background: var(--color-background);
+  text-align: center;
+}
+
+.staff-profile__field-label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.staff-profile__field-value {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .staff-profile {
+    gap: 0.85rem;
+  }
+
+  .staff-profile__summary {
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+
+  .staff-profile__fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .staff-profile__field {
+    padding: 0.7rem 0.8rem;
+  }
+}

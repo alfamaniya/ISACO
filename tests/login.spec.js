@@ -425,3 +425,183 @@ test("ممیزی واکنش‌گرایی پروفایل در موبایل بدو
   expect(layout.compensationColumns).toBe(1);
   expect(errors, "خطای JavaScript نباید در چیدمان موبایل رخ دهد.").toEqual([]);
 });
+
+
+test("صفحه سایز البسه ۱۳ قلم مستقل و ۹ گزینه از S تا 6XL دارد", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+
+  const clothing = page.locator('[data-page="clothing-sizes"]');
+  await expect(clothing.getByRole("heading", {
+    name: "مشخصات سایز البسه پرسنل"
+  })).toBeVisible();
+
+  const rows = clothing.locator("[data-clothing-item]");
+  await expect(rows).toHaveCount(13);
+  await expect(rows.locator("legend")).toHaveText([
+    "بادگیر زمستانی",
+    "لباس گرم دو تکه",
+    "کاپشن اداری",
+    "شلوار کارگری",
+    "تیشرت کارگری",
+    "کاپشن نمایندگی",
+    "کاپشن فروشگاه",
+    "شلوار کارگری نمایندگی و فروشگاه",
+    "تیشرت کارگری نمایندگی و فروشگاه",
+    "کاپشن زمستانی نمایندگی و فروشگاه",
+    "مانتو بانوان - ستادی",
+    "مانتو بانوان - فروشگاه",
+    "مانتو بانوان - نمایندگی"
+  ]);
+
+  for (let index = 0; index < 13; index += 1) {
+    await expect(rows.nth(index).locator('input[type="radio"]')).toHaveCount(9);
+    await expect(rows.nth(index).locator('input[type="radio"]').first())
+      .toHaveAttribute("name", `clothing-size-${await rows.nth(index).getAttribute("data-clothing-item")}`);
+  }
+
+  await expect(rows.first().locator('input[type="radio"]').first())
+    .toHaveAttribute("value", "S");
+  await expect(rows.first().locator('input[type="radio"]').last())
+    .toHaveAttribute("value", "6XL");
+
+  expect(errors, "خطای JavaScript نباید هنگام ساخت صفحه سایز البسه رخ دهد.")
+    .toEqual([]);
+});
+
+test("انتخاب هر قلم لباس مستقل است و تغییر سایز یک ردیف انتخاب ردیف دیگر را حفظ می‌کند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+
+  const clothing = page.locator('[data-page="clothing-sizes"]');
+  const rows = clothing.locator("[data-clothing-item]");
+  const firstRow = rows.nth(0);
+  const secondRow = rows.nth(1);
+
+  await firstRow.getByText("S", { exact: true }).click();
+  await secondRow.getByText("6XL", { exact: true }).click();
+  await firstRow.getByText("M", { exact: true }).click();
+
+  await expect(firstRow.locator('input[value="M"]')).toBeChecked();
+  await expect(firstRow.locator('input[value="S"]')).not.toBeChecked();
+  await expect(secondRow.locator('input[value="6XL"]')).toBeChecked();
+  await expect(clothing.locator(".clothing-sizes__selection-count"))
+    .toHaveText("۲ از ۱۳ قلم انتخاب شده");
+  await expect(clothing.locator(".clothing-sizes__summary-item")).toHaveCount(2);
+  await expect(clothing.locator(".clothing-sizes__summary-name")).toHaveText([
+    "بادگیر زمستانی",
+    "لباس گرم دو تکه"
+  ]);
+  await expect(clothing.locator(".clothing-sizes__summary-size")).toHaveText([
+    "M",
+    "6XL"
+  ]);
+
+  expect(errors, "خطای JavaScript نباید هنگام انتخاب مستقل سایزها رخ دهد.")
+    .toEqual([]);
+});
+
+test("خلاصه انتخاب‌ها و ثبت نمایشی فقط برای اقلام انتخاب‌شده کار می‌کند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+
+  const clothing = page.locator('[data-page="clothing-sizes"]');
+  const save = clothing.locator("[data-clothing-save]");
+  await expect(save).toBeDisabled();
+  await expect(clothing.locator("[data-clothing-summary-empty]"))
+    .toBeVisible();
+  await expect(clothing.locator(".clothing-sizes__selection-count"))
+    .toHaveText("۰ از ۱۳ قلم انتخاب شده");
+
+  await clothing.locator('[data-clothing-item="office-coat"]')
+    .getByText("XL", { exact: true }).click();
+  await expect(save).toBeEnabled();
+  await expect(clothing.locator(".clothing-sizes__summary-item")).toHaveCount(1);
+  await save.click();
+  await expect(clothing.locator("[data-clothing-save-status]"))
+    .toContainText("ثبت نمایشی شد");
+  await expect(clothing.locator("[data-clothing-save-status]"))
+    .toContainText("پس از بارگذاری مجدد ذخیره نمی‌شوند");
+
+  expect(errors, "خطای JavaScript نباید هنگام ثبت نمایشی سایزها رخ دهد.")
+    .toEqual([]);
+});
+
+test("پیش‌نمایش بین صفحات جابه‌جا می‌شود و انتخاب سایز را حفظ می‌کند؛ چیدمان موبایل تک‌ستونه است", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const clothingButton = page.getByRole("button", {
+    name: "سایز البسه",
+    exact: true
+  });
+  const staffButton = page.getByRole("button", {
+    name: "مشخصات پرسنل",
+    exact: true
+  });
+
+  await clothingButton.click();
+  const clothing = page.locator('[data-page="clothing-sizes"]');
+  const firstRow = clothing.locator('[data-clothing-item="winter-windbreaker"]');
+  await firstRow.getByText("2XL", { exact: true }).click();
+
+  const layout = await page.evaluate(() => {
+    const columns = (selector) => {
+      const element = document.querySelector(selector);
+      return element
+        ? getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length
+        : 0;
+    };
+
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      itemColumns: columns(".clothing-sizes__list"),
+      sizeColumns: columns(".clothing-sizes__options")
+    };
+  });
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.itemColumns).toBe(1);
+  expect(layout.sizeColumns).toBe(3);
+
+  await staffButton.click();
+  await expect(page.locator('[data-page="staff-profile"]')).toBeVisible();
+  await expect(staffButton).toHaveAttribute("aria-pressed", "true");
+  await expect(clothingButton).toHaveAttribute("aria-pressed", "false");
+
+  await clothingButton.click();
+  await expect(firstRow.locator('input[value="2XL"]')).toBeChecked();
+  await expect(clothingButton).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.locator('[data-shell-destination="clothing"][aria-current="page"]')
+  ).toBeVisible();
+
+  expect(errors, "خطای JavaScript نباید هنگام جابه‌جایی صفحات پیش‌نمایش رخ دهد.")
+    .toEqual([]);
+});

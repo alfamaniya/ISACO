@@ -31,7 +31,7 @@ test("پوسته تعاونی در پیش‌نمایش و قالب مشترک ن
     .toContainText("نمای کلی خریدهای نمونه");
   await expect(page.locator('[data-shell-destination="cooperative"]'))
     .toHaveAttribute("aria-current", "page");
-  await expect(page.locator('[data-preview-destination="cooperative"]'))
+  await expect(page.locator('.app-shell-preview__page-button[data-preview-destination="cooperative"]'))
     .toHaveAttribute("aria-pressed", "true");
 
   expect(errors, "نباید هنگام ساخت پوسته تعاونی خطای JavaScript رخ دهد.").toEqual([]);

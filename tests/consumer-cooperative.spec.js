@@ -7,11 +7,7 @@ async function openCooperativePreview(page) {
   await page.locator('.login-preview__form button[type="submit"]').click();
 
   await expect(page.locator(".app-shell")).toBeVisible();
-  const pageButton = page.locator(
-    '[data-preview-destination="cooperative"]'
-  );
-  await expect(pageButton).toBeVisible();
-  await pageButton.click();
+  await page.locator('[data-shell-navigation-button="cooperative"]').click();
   await expect(page.locator('[data-page="consumer-cooperative"]')).toBeVisible();
 }
 
@@ -27,13 +23,12 @@ test("پوسته تعاونی در پیش‌نمایش و قالب مشترک ن
 
   const cooperative = page.locator('[data-page="consumer-cooperative"]');
   await expect(cooperative.getByRole("heading", { name: "تعاونی مصرف" })).toBeVisible();
+  await expect(cooperative.locator(".consumer-cooperative__eyebrow")).toHaveCount(0);
+  await expect(cooperative.locator(".consumer-cooperative__notice")).toHaveCount(0);
   await expect(cooperative.locator(".consumer-cooperative__description"))
     .toContainText("نمای کلی خریدهای نمونه");
   await expect(page.locator('[data-shell-destination="cooperative"]'))
     .toHaveAttribute("aria-current", "page");
-  await expect(page.locator('.app-shell-preview__page-button[data-preview-destination="cooperative"]'))
-    .toHaveAttribute("aria-pressed", "true");
-
   expect(errors, "نباید هنگام ساخت پوسته تعاونی خطای JavaScript رخ دهد.").toEqual([]);
 });
 

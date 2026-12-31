@@ -10,46 +10,6 @@
   align-content: start;
 }
 
-.staff-profile__header {
-  display: grid;
-  justify-items: center;
-  gap: 0.3rem;
-  text-align: center;
-}
-
-.staff-profile__eyebrow {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.staff-profile__title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: clamp(1.15rem, 3vw, 1.45rem);
-  line-height: 1.6;
-}
-
-.staff-profile__description {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.85rem;
-  line-height: 1.8;
-}
-
-.staff-profile__demo-notice {
-  margin: 0;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-size: 0.78rem;
-  line-height: 1.8;
-  text-align: center;
-}
-
 .staff-profile__summary,
 .staff-profile__section {
   display: grid;

@@ -14,7 +14,7 @@
   padding: 0.625rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: var(--color-surface);
+  background: var(--color-card-background-muted);
   color: var(--color-text-primary);
   font: inherit;
   font-weight: 700;
@@ -38,8 +38,8 @@
 
 .button--primary {
   border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-surface);
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+  color: var(--color-on-primary);
 }
 
 .button--primary:not(:disabled):not([aria-disabled="true"]):hover {
@@ -54,7 +54,7 @@
 
 .button--secondary {
   border-color: var(--color-border);
-  background: var(--color-surface-muted);
+  background: var(--color-card-background-muted);
   color: var(--color-text-primary);
 }
 
@@ -66,13 +66,13 @@
 
 .button--outline {
   border-color: var(--color-primary);
-  background: var(--color-surface);
+  background: var(--color-card-background);
   color: var(--color-primary);
 }
 
 .button--outline:not(:disabled):not([aria-disabled="true"]):hover,
 .button--outline:not(:disabled):not([aria-disabled="true"]):active {
-  background: var(--color-primary-subtle);
+  background: var(--color-card-background);
 }
 
 .button--small {
@@ -93,7 +93,7 @@
 .button:disabled,
 .button[aria-disabled="true"] {
   border-color: var(--color-border);
-  background: var(--color-surface-muted);
+  background: var(--color-card-background-muted);
   color: var(--color-text-disabled);
   cursor: not-allowed;
   box-shadow: none;

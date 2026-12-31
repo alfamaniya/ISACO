@@ -22,7 +22,7 @@ async function openLunchPreview(page) {
   await page.locator("#login-password").fill("1");
   await page.getByRole("button", { name: "ورود به سامانه" }).click();
   await expect(page.locator(".app-shell-preview")).toBeVisible();
-  await page.getByRole("button", { name: "ناهار و شام", exact: true }).click();
+  await page.locator('[data-shell-navigation-button="meals"]').click();
 }
 
 test("صفحه ناهار و شام بازه هفتگی و هفت سربرگ تاریخ شمسی دارد", async ({ page }) => {
@@ -31,9 +31,10 @@ test("صفحه ناهار و شام بازه هفتگی و هفت سربرگ ت�
   await openLunchPreview(page);
 
   const lunch = page.locator('[data-page="staff-lunch"]');
-  await expect(lunch.getByRole("heading", {
-    name: "ثبت ناهار و شام پرسنل"
-  })).toBeVisible();
+  await expect(lunch).toHaveAttribute("aria-label", "ثبت ناهار و شام پرسنل");
+  await expect(lunch.locator(".staff-lunch__header")).toHaveCount(0);
+  await expect(lunch.locator(".staff-lunch__notice")).toHaveCount(0);
+  await expect(lunch.locator(".staff-lunch__summary-footnote")).toHaveCount(0);
   await expect(lunch.locator("[data-menu-range]")).toBeVisible();
   await expect(lunch.locator("[data-menu-range]")).not.toBeEmpty();
 
@@ -49,8 +50,11 @@ test("صفحه ناهار و شام بازه هفتگی و هفت سربرگ ت�
     page.locator('[data-shell-destination="meals"][aria-current="page"]')
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "ناهار و شام", exact: true })
-  ).toHaveAttribute("aria-pressed", "true");
+    page.locator('[data-shell-navigation-button="meals"]')
+  ).toBeEnabled();
+  await expect(
+    page.locator('[data-shell-destination="meals"]')
+  ).toHaveAttribute("aria-current", "page");
 
   expect(errors, "خطای JavaScript در صفحه ناهار و شام نباید رخ دهد.").toEqual([]);
 });

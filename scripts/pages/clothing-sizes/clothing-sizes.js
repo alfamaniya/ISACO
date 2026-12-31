@@ -200,41 +200,7 @@ export function createClothingSizesPage({
     "clothing-sizes"
   );
   page.setAttribute("data-page", "clothing-sizes");
-  page.setAttribute("aria-labelledby", "clothing-sizes-title");
-
-  const header = createElement(
-    documentRef,
-    "header",
-    "clothing-sizes__header"
-  );
-  const eyebrow = createElement(
-    documentRef,
-    "p",
-    "clothing-sizes__eyebrow",
-    "مشخصات لباس پرسنل · نسخه نمایشی"
-  );
-  const title = createElement(
-    documentRef,
-    "h2",
-    "clothing-sizes__title",
-    "مشخصات سایز البسه پرسنل"
-  );
-  title.id = "clothing-sizes-title";
-  const description = createElement(
-    documentRef,
-    "p",
-    "clothing-sizes__description",
-    "برای هر قلم لباس، یک سایز مستقل انتخاب کنید. انتخاب همه اقلام اجباری نیست."
-  );
-  header.append(eyebrow, title, description);
-
-  const notice = createElement(
-    documentRef,
-    "p",
-    "clothing-sizes__notice",
-    "این اطلاعات نمونه و ساختگی هستند؛ ثبت این صفحه به معنی درخواست یا تحویل لباس نیست."
-  );
-  notice.setAttribute("role", "note");
+  page.setAttribute("aria-label", "مشخصات سایز البسه پرسنل");
 
   const list = createElement(
     documentRef,
@@ -328,8 +294,6 @@ export function createClothingSizesPage({
   });
 
   page.append(
-    header,
-    notice,
     list,
     summary,
     saveButton,

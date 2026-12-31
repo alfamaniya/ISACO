@@ -15,41 +15,13 @@
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 
-.app-shell-preview__intro {
-  display: grid;
-  gap: 0.4rem;
-  margin-block-end: 1rem;
-  text-align: start;
-}
-
-.app-shell-preview__eyebrow {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.app-shell-preview__title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: clamp(1.15rem, 3vw, 1.45rem);
-  line-height: 1.6;
-}
-
-.app-shell-preview__description {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.9;
-}
-
 .app-shell {
   display: grid;
   min-height: 29rem;
   grid-template-rows: auto auto minmax(15rem, 1fr);
   border: 1px solid var(--color-border);
   border-radius: 1rem;
-  background: var(--color-surface);
+  background: var(--color-card-background);
 }
 
 .app-shell__header {
@@ -58,7 +30,7 @@
   align-items: center;
   padding-inline: clamp(0.85rem, 2vw, 1.5rem);
   border-block-end: 1px solid var(--color-divider);
-  background: var(--color-surface);
+  background: var(--color-card-background-muted);
 }
 
 .app-shell__header-grid {
@@ -106,15 +78,44 @@
 }
 
 .app-shell__content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   min-width: 0;
   min-height: 15rem;
   grid-template-rows: minmax(0, 1fr);
   padding: clamp(1rem, 3vw, 2rem);
-  background: var(--color-background);
+  background: var(--color-page-background);
+}
+
+.app-shell__content::before,
+.app-shell__content::after {
+  position: absolute;
+  z-index: -1;
+  width: clamp(15rem, 45vw, 30rem);
+  aspect-ratio: 1;
+  border: clamp(1.25rem, 4vw, 2.5rem) solid var(--color-orb-border);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.app-shell__content::before {
+  inset-block-start: -42%;
+  inset-inline-end: -18%;
+  box-shadow: 0 0 0 1.5rem var(--color-orb-shadow);
+}
+
+.app-shell__content::after {
+  inset-block-end: -48%;
+  inset-inline-start: -18%;
+  border-color: var(--color-orb-border-muted);
 }
 
 .app-shell__content-outlet {
+  position: relative;
+  z-index: 1;
   display: grid;
   min-width: 0;
   min-height: 0;
@@ -140,7 +141,7 @@
   border: 1px dashed var(--color-border);
   border-radius: 0.85rem;
   color: var(--color-text-secondary);
-  background: var(--color-surface);
+  background: var(--color-card-background);
   text-align: center;
   line-height: 1.8;
 }
@@ -158,7 +159,7 @@
   border-block-end: 1px solid var(--color-divider);
   border-start-start-radius: 1rem;
   border-start-end-radius: 1rem;
-  background: var(--color-surface);
+  background: var(--color-card-background-muted);
 }
 
 .app-shell__nav-list {
@@ -185,6 +186,35 @@
   border-radius: 0.7rem;
   color: var(--color-text-secondary);
   text-align: center;
+}
+
+.app-shell__nav-button {
+  appearance: none;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.app-shell__nav-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.app-shell__nav-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .app-shell__nav-icon {
@@ -226,7 +256,7 @@
 
 .app-shell__nav-item--active .app-shell__nav-icon {
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .app-shell__nav-item--active .app-shell__nav-label {
@@ -236,6 +266,35 @@
 
 .app-shell__bottom-nav[data-shell-bottom-nav] {
   border-block-end-color: var(--color-divider);
+}
+
+.app-shell .staff-profile__summary,
+.app-shell .staff-profile__section,
+.app-shell .clothing-sizes__item,
+.app-shell .clothing-sizes__summary,
+.app-shell .staff-lunch__range,
+.app-shell .staff-lunch__day,
+.app-shell .staff-lunch__summary,
+.app-shell .consumer-cooperative__metric,
+.app-shell .consumer-cooperative__tabs,
+.app-shell .consumer-cooperative__panel,
+.app-shell .consumer-cooperative__product-card {
+  background: var(--color-card-background);
+}
+
+.app-shell .staff-profile__field,
+.app-shell .staff-profile__detail,
+.app-shell .staff-profile__amount-group,
+.app-shell .staff-profile__order-item,
+.app-shell .staff-profile__order-detail,
+.app-shell .staff-profile__order-field,
+.app-shell .clothing-sizes__option-label,
+.app-shell .clothing-sizes__summary-item,
+.app-shell .staff-lunch__meal-row,
+.app-shell .staff-lunch__week-button,
+.app-shell .staff-lunch__summary-item,
+.app-shell .consumer-cooperative__category-filter {
+  background: var(--color-card-background-muted);
 }
 
 @media (max-width: 600px) {

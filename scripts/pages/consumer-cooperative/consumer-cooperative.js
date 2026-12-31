@@ -441,12 +441,6 @@ export function createConsumerCooperativePage({
     "header",
     "consumer-cooperative__header"
   );
-  const eyebrow = createElement(
-    documentRef,
-    "p",
-    "consumer-cooperative__eyebrow",
-    "خدمات تعاونی مصرف · نسخه نمایشی"
-  );
   const title = createElement(
     documentRef,
     "h2",
@@ -461,15 +455,7 @@ export function createConsumerCooperativePage({
     "consumer-cooperative__description",
     "نمای کلی خریدهای نمونه و اقلام قابل دریافت در یک نگاه."
   );
-  header.append(eyebrow, title, description);
-
-  const notice = createElement(
-    documentRef,
-    "aside",
-    "consumer-cooperative__notice",
-    "همه کالاها، قیمت‌ها، تعدادهای موجودی و اطلاعات مالی این بخش ساختگی هستند و از سامانه مالی یا انبار دریافت نمی‌شوند."
-  );
-  notice.setAttribute("role", "note");
+  header.append(title, description);
 
   const overviewSection = createOverview(documentRef, overview);
   const { navigation, buttons } = createSectionNavigation(documentRef);
@@ -539,7 +525,6 @@ export function createConsumerCooperativePage({
 
   page.append(
     header,
-    notice,
     overviewSection,
     navigation,
     panel

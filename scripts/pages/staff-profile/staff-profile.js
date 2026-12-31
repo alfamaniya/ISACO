@@ -695,44 +695,8 @@ export function createStaffProfilePage({
     "section",
     "staff-profile"
   );
-  page.setAttribute("aria-labelledby", "staff-profile-title");
+  page.setAttribute("aria-label", "مشخصات پرسنل");
   page.setAttribute("data-page", "staff-profile");
-
-  const pageHeader = createElement(
-    documentRef,
-    "header",
-    "staff-profile__header"
-  );
-  const title = createElement(
-    documentRef,
-    "h2",
-    "staff-profile__title",
-    "مشخصات پرسنل"
-  );
-  title.id = "staff-profile-title";
-  pageHeader.append(
-    createElement(
-      documentRef,
-      "p",
-      "staff-profile__eyebrow",
-      "پروفایل کارمند · نسخه نمایشی"
-    ),
-    title,
-    createElement(
-      documentRef,
-      "p",
-      "staff-profile__description",
-      "اطلاعات نمونه هویتی، استخدامی، تماس، بانکی و حقوق و مزایا در این صفحه نمایش داده می‌شود."
-    )
-  );
-
-  const demoNotice = createElement(
-    documentRef,
-    "p",
-    "staff-profile__demo-notice",
-    "تمام اطلاعات این صفحه ساختگی است و به سامانه واقعی سازمان متصل نیست."
-  );
-  demoNotice.setAttribute("role", "note");
 
   const summaryCard = createElement(
     documentRef,
@@ -740,6 +704,7 @@ export function createStaffProfilePage({
     "staff-profile__summary"
   );
   summaryCard.setAttribute("aria-label", "خلاصه مشخصات نمونه کارمند");
+  summaryCard.setAttribute("tabindex", "-1");
 
   const avatar = createElement(
     documentRef,
@@ -821,6 +786,6 @@ export function createStaffProfilePage({
     createPersonnelOrdersSection(documentRef, profile.personnelOrders)
   ];
 
-  page.append(pageHeader, demoNotice, summaryCard, ...sections);
+  page.append(summaryCard, ...sections);
   return page;
 }

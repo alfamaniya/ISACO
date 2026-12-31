@@ -434,29 +434,7 @@ export function createStaffLunchPage({
 
   const page = createElement(documentRef, "section", "staff-lunch");
   page.setAttribute("data-page", "staff-lunch");
-  page.setAttribute("aria-labelledby", "staff-lunch-title");
-
-  const header = createElement(documentRef, "header", "staff-lunch__header");
-  const eyebrow = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__eyebrow",
-    "برنامه غذایی پرسنل · نسخه نمایشی"
-  );
-  const title = createElement(
-    documentRef,
-    "h2",
-    "staff-lunch__title",
-    "ثبت ناهار و شام پرسنل"
-  );
-  title.id = "staff-lunch-title";
-  const description = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__description",
-    "منوی نمونه هفتگی به تفکیک روز نمایش داده می‌شود."
-  );
-  header.append(eyebrow, title, description);
+  page.setAttribute("aria-label", "ثبت ناهار و شام پرسنل");
 
   const range = createElement(documentRef, "section", "staff-lunch__range");
   range.setAttribute("aria-labelledby", "staff-lunch-range-title");
@@ -500,14 +478,6 @@ export function createStaffLunchPage({
 
   rangeNavigation.append(previousButton, rangeValue, nextButton);
   range.append(rangeTitle, rangeNavigation);
-
-  const notice = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__notice",
-    "نام غذاها، تاریخ منو و وضعیت شیفت در این پیش‌نمایش ساختگی هستند و هیچ سفارشی به آشپزخانه ارسال نمی‌شود."
-  );
-  notice.setAttribute("role", "note");
 
   const daysSection = createElement(
     documentRef,
@@ -577,21 +547,13 @@ export function createStaffLunchPage({
   submissionMessage.setAttribute("aria-live", "polite");
   submissionMessage.hidden = true;
 
-  const summaryFootnote = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__summary-footnote",
-    "ثبت این انتخاب‌ها فقط نمایشی است و با بارگذاری مجدد صفحه پاک می‌شود؛ هیچ سفارش واقعی به آشپزخانه ارسال نمی‌شود."
-  );
-
   summary.append(
     summaryHeading,
     summaryStats,
     summaryEmpty,
     summaryList,
     submitButton,
-    submissionMessage,
-    summaryFootnote
+    submissionMessage
   );
 
   function getCurrentState(dayId) {
@@ -825,7 +787,7 @@ export function createStaffLunchPage({
   updateSummary();
 
   daysSection.append(daysList);
-  page.append(header, range, notice, daysSection, summary);
+  page.append(range, daysSection, summary);
 
   return page;
 }

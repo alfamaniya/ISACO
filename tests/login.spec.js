@@ -38,8 +38,12 @@ async function expectSuccessfulLogin(page) {
   await expect(page.locator("[data-shell-user-name]")).toHaveText(
     "علیرضا ممقانیان"
   );
-  // هدر برنامه و عنوان خود صفحه متن یکسان دارند؛ عنوان یکتای محتوای صفحه هدف است.
-  await expect(page.locator("#staff-profile-title")).toBeVisible();
+  await expect(page.locator(".staff-profile__header")).toHaveCount(0);
+  await expect(page.locator(".staff-profile__demo-notice")).toHaveCount(0);
+  await expect(page.locator(".app-shell-preview > .status-message"))
+    .toHaveCount(0);
+  await expect(page.locator(".app-shell-preview__intro")).toHaveCount(0);
+  await expect(page.locator(".staff-profile__summary")).toBeFocused();
 
   // ساخت تمام آیکون‌های نوار پایین باید در زمان مقداردهی قالب بدون خطا انجام شود.
   await expect(
@@ -91,6 +95,41 @@ test("نوار پنج‌گزینه‌ای در بالای صفحه ثابت می
     .toBeLessThanOrEqual(1);
 
   expect(errors, "خطای JavaScript نباید هنگام پیمایش رخ دهد.").toEqual([]);
+});
+
+test("چهار مقصد موجود از منوی آیکونی قابل انتخاب هستند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+  const destinations = [
+    { id: "staff-profile", content: '[data-page="staff-profile"]' },
+    { id: "clothing", content: '[data-page="clothing-sizes"]' },
+    { id: "meals", content: '[data-page="staff-lunch"]' },
+    { id: "cooperative", content: '[data-page="consumer-cooperative"]' }
+  ];
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+  await expect(page.locator(".app-shell-preview__page-switcher")).toHaveCount(0);
+
+  for (const destination of destinations) {
+    const navigationItem = page.locator(
+      `[data-shell-destination="${destination.id}"]`
+    );
+    const navigationButton = navigationItem.locator(
+      "[data-shell-navigation-button]"
+    );
+
+    await navigationButton.click();
+    await expect(navigationItem).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(destination.content)).toBeVisible();
+  }
+
+  await expect(
+    page.locator('[data-shell-navigation-button="time-records"]')
+  ).toBeDisabled();
+  expect(errors, "خطای JavaScript نباید هنگام جابه‌جایی صفحه رخ دهد.").toEqual([]);
 });
 
 test("کارت اطلاعات بانکی با چهار فیلد و مقادیر حساس پوشیده نمایش داده می‌شود", async ({ page }) => {
@@ -436,12 +475,15 @@ test("صفحه سایز البسه ۱۳ قلم مستقل و ۹ گزینه از 
   await submitLogin(page, "click");
   await expectSuccessfulLogin(page);
 
-  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+  await page.locator('[data-shell-navigation-button="clothing"]').click();
 
   const clothing = page.locator('[data-page="clothing-sizes"]');
-  await expect(clothing.getByRole("heading", {
-    name: "مشخصات سایز البسه پرسنل"
-  })).toBeVisible();
+  await expect(clothing).toHaveAttribute(
+    "aria-label",
+    "مشخصات سایز البسه پرسنل"
+  );
+  await expect(clothing.locator(".clothing-sizes__header")).toHaveCount(0);
+  await expect(clothing.locator(".clothing-sizes__notice")).toHaveCount(0);
 
   const rows = clothing.locator("[data-clothing-item]");
   await expect(rows).toHaveCount(13);
@@ -484,7 +526,7 @@ test("انتخاب هر قلم لباس مستقل است و تغییر سایز
   await page.locator("#login-password").fill("1");
   await submitLogin(page, "click");
   await expectSuccessfulLogin(page);
-  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+  await page.locator('[data-shell-navigation-button="clothing"]').click();
 
   const clothing = page.locator('[data-page="clothing-sizes"]');
   const rows = clothing.locator("[data-clothing-item]");
@@ -522,7 +564,7 @@ test("خلاصه انتخاب‌ها و ثبت نمایشی فقط برای اق
   await page.locator("#login-password").fill("1");
   await submitLogin(page, "click");
   await expectSuccessfulLogin(page);
-  await page.getByRole("button", { name: "سایز البسه", exact: true }).click();
+  await page.locator('[data-shell-navigation-button="clothing"]').click();
 
   const clothing = page.locator('[data-page="clothing-sizes"]');
   const save = clothing.locator("[data-clothing-save]");

@@ -22,7 +22,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  background: var(--color-background);
+  background: var(--color-page-background);
   color: var(--color-text-primary);
   font-family: Tahoma, Arial, sans-serif;
   font-size: 1rem;
@@ -45,7 +45,7 @@ body {
   border: 1px solid var(--color-border);
   border-block-start: 4px solid var(--color-primary);
   border-radius: 1.25rem;
-  background: var(--color-surface);
+  background: var(--color-card-background);
   text-align: center;
 }
 
@@ -57,7 +57,7 @@ body {
   place-items: center;
   border-radius: 1rem;
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   direction: ltr;
   font-size: 0.9rem;
   font-weight: 700;

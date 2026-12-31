@@ -1,0 +1,284 @@
+/*
+ * ISACO — Responsive login web-app layout
+ * فرم در موبایل ساده و تک‌ستونه است و در نمایشگر بزرگ به نمای دوپنلی تبدیل می‌شود.
+ */
+
+.login-preview {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--color-page-background);
+}
+
+.login-preview::before,
+.login-preview::after {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border: clamp(0.8rem, 2vw, 1.25rem) solid var(--color-orb-border);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.login-preview::before {
+  width: min(60vw, 24rem);
+  inset-block-end: -16rem;
+  inset-inline-start: 5%;
+  box-shadow: 0 0 0 1.5rem var(--color-orb-shadow);
+}
+
+.login-preview::after {
+  width: min(42vw, 15rem);
+  inset-block-start: 4%;
+  inset-inline-end: 5%;
+  border-color: var(--color-orb-border-muted);
+}
+
+.login-preview__shell {
+  width: min(100%, 31rem);
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--color-divider);
+  border-radius: 1.5rem;
+  background: var(--color-card-background);
+  box-shadow: 0 1.25rem 3.5rem var(--color-brand-shadow);
+}
+
+.login-preview__brand {
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: start;
+}
+
+.login-preview__logo {
+  width: 3.5rem;
+  margin: 0;
+  border-radius: 1.1rem;
+  box-shadow: 0 0.5rem 1rem var(--color-brand-shadow-strong);
+}
+
+.login-preview__brand-copy {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.login-preview__eyebrow {
+  font-size: 0.78rem;
+}
+
+.login-preview__title {
+  font-size: clamp(1.15rem, 5vw, 1.4rem);
+}
+
+.login-preview__subtitle {
+  margin-block-start: 0.2rem;
+  font-size: 0.82rem;
+}
+
+.login-preview__card {
+  border-radius: 1rem;
+  border-block-start-color: var(--color-primary);
+  box-shadow: 0 0.35rem 1rem var(--color-brand-shadow-subtle);
+}
+
+.login-preview__card.card--accent {
+  border-block-start-width: 3px;
+}
+
+.login-preview__card-header {
+  text-align: start;
+}
+
+.login-preview__form {
+  gap: 1.1rem;
+}
+
+.login-preview__password-toggle {
+  min-width: 3rem;
+  min-height: 3rem;
+  border-radius: 0.8rem;
+}
+
+.login-preview__actions {
+  gap: 0.75rem;
+}
+
+.login-preview__actions .button--primary {
+  min-height: 3.15rem;
+  border-radius: 0.85rem;
+}
+
+.login-preview__forgot {
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.login-preview__footer {
+  padding-block-start: 0.15rem;
+}
+
+.login-preview #login-preview-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 760px) {
+  .login-preview__shell {
+    width: min(100%, 62rem);
+    grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr);
+    grid-template-areas:
+      "brand card"
+      "brand notice"
+      "brand footer";
+    gap: 1.25rem 2rem;
+    padding: 1.5rem;
+    overflow: hidden;
+  }
+
+  .login-preview__brand {
+    position: relative;
+    isolation: isolate;
+    grid-area: brand;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    gap: 1.5rem;
+    min-height: 31rem;
+    margin-block: -1.5rem;
+    margin-inline-start: -1.5rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: var(--color-brand-panel-background);
+    color: var(--color-text-on-brand);
+    text-align: start;
+  }
+
+  .login-preview__brand::before,
+  .login-preview__brand::after {
+    position: absolute;
+    z-index: -1;
+    border: 1px solid var(--color-glass-border);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+  }
+
+  .login-preview__brand::before {
+    width: 22rem;
+    aspect-ratio: 1;
+    inset-inline-start: -10rem;
+    inset-block-end: -9rem;
+    box-shadow:
+      0 0 0 2.5rem var(--color-glass-ring),
+      0 0 0 5rem var(--color-glass-ring-subtle);
+  }
+
+  .login-preview__brand::after {
+    width: 11rem;
+    aspect-ratio: 1;
+    inset-inline-end: -5rem;
+    inset-block-start: -5rem;
+    background: var(--color-glass-background);
+  }
+
+  .login-preview__logo {
+    width: 4.25rem;
+    border: 1px solid var(--color-glass-border-strong);
+    background: var(--color-glass-background-strong);
+    box-shadow: none;
+  }
+
+  .login-preview__brand-copy {
+    gap: 0.5rem;
+  }
+
+  .login-preview__eyebrow {
+    color: var(--color-brand-accent);
+  }
+
+  .login-preview__title {
+    max-width: 16rem;
+    color: var(--color-text-on-brand);
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    line-height: 1.55;
+  }
+
+  .login-preview__subtitle {
+    max-width: 17rem;
+    margin-block-start: 0.25rem;
+    color: var(--color-text-on-dark-muted);
+    font-size: 0.95rem;
+    line-height: 1.9;
+  }
+
+  .login-preview__card {
+    grid-area: card;
+    align-self: end;
+  }
+
+  .login-preview__card-header {
+    padding: 1.5rem 1.75rem 1.15rem;
+  }
+
+  .login-preview__card .card__body {
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+
+  .login-preview__card .card__footer {
+    padding: 0.9rem 1.25rem;
+  }
+
+  .login-preview__card-footer {
+    text-align: start;
+  }
+
+  .login-preview .status-message {
+    grid-area: notice;
+  }
+
+  .login-preview__footer {
+    grid-area: footer;
+    justify-content: space-between;
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-preview {
+    padding: 0.75rem;
+  }
+
+  .login-preview__shell {
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 1.15rem;
+  }
+
+  .login-preview__logo {
+    width: 3rem;
+    border-radius: 0.9rem;
+  }
+
+  .login-preview__password-row {
+    gap: 0.4rem;
+  }
+
+  .login-preview__password-toggle {
+    min-width: 2.75rem;
+    min-height: 2.875rem;
+  }
+}

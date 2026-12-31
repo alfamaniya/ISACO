@@ -139,7 +139,11 @@ function createNavigationIcon(documentRef, iconName) {
   return icon;
 }
 
-function createBottomNavigation(documentRef, activeDestination = null) {
+function createBottomNavigation(
+  documentRef,
+  activeDestination = null,
+  availableDestinations = []
+) {
   const navigation = createElement(
     documentRef,
     "nav",
@@ -182,6 +186,15 @@ function createBottomNavigation(documentRef, activeDestination = null) {
       navigationItem.setAttribute("data-shell-active", "true");
     }
 
+    const navigationButton = createElement(
+      documentRef,
+      "button",
+      "app-shell__nav-button"
+    );
+    navigationButton.type = "button";
+    navigationButton.dataset.shellNavigationButton = item.id;
+    navigationButton.disabled = !availableDestinations.includes(item.id);
+
     const iconWrapper = createElement(
       documentRef,
       "span",
@@ -197,7 +210,8 @@ function createBottomNavigation(documentRef, activeDestination = null) {
     );
     label.textContent = item.label;
 
-    navigationItem.append(iconWrapper, label);
+    navigationButton.append(iconWrapper, label);
+    navigationItem.append(navigationButton);
     list.append(navigationItem);
   });
 
@@ -255,14 +269,14 @@ function createPageContentArea(documentRef, pageContent) {
  * قالب مشترک را می‌سازد.
  * pageContent اختیاری است و باید یک عنصر یا DocumentFragment متعلق
  * به documentRef باشد.
- * activeDestination نیز اختیاری است و فقط وضعیت بصری مقصد را مشخص می‌کند؛
- * هیچ رفتار ناوبری یا صفحه پیش‌فرضی در این ماژول تعریف نمی‌شود.
+ * activeDestination مقصد فعال و availableDestinations مقصدهای قابل انتخاب را مشخص می‌کنند.
  */
 export function createAppShell({
   documentRef = document,
   displayName,
   pageContent = null,
-  activeDestination = null
+  activeDestination = null,
+  availableDestinations = []
 } = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function") {
     throw new TypeError("برای ساخت قالب مشترک، یک سند معتبر لازم است.");
@@ -277,6 +291,16 @@ export function createAppShell({
     !NAVIGATION_ITEMS.some((item) => item.id === activeDestination)
   ) {
     throw new TypeError("مقصد فعال باید یکی از پنج مقصد تعریف‌شده باشد.");
+  }
+
+  if (
+    !Array.isArray(availableDestinations) ||
+    availableDestinations.some(
+      (destination) =>
+        !NAVIGATION_ITEMS.some((item) => item.id === destination)
+    )
+  ) {
+    throw new TypeError("مقصدهای قابل انتخاب باید از گزینه‌های منوی اصلی باشند.");
   }
 
   const shell = createElement(documentRef, "section", "app-shell");
@@ -334,7 +358,8 @@ export function createAppShell({
   const content = createPageContentArea(documentRef, pageContent);
   const bottomNavigation = createBottomNavigation(
     documentRef,
-    activeDestination
+    activeDestination,
+    availableDestinations
   );
 
   // نوار پنج‌گزینه‌ای در ابتدای قالب قرار می‌گیرد تا بالای محتوای صفحات باشد.

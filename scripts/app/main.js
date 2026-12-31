@@ -1,13 +1,14 @@
 /**
  * نقطه ورود برنامه نمایشی ISACO
- * داده نمونه کاربر و وضعیت انتخاب‌شده صرفاً برای پیش‌نمایش به قالب مشترک داده می‌شوند.
+ * داده نمونه کاربر و قالب مشترک از ماژول‌های مستقل تأمین می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.15.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.15.0";
-import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.15.0";
-import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.15.0";
-import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.15.0";
+import { demoUser } from "../data/demo-user.js?v=1.16.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.16.0";
+import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.16.0";
+import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.16.0";
+import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.16.0";
+import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.16.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
@@ -40,6 +41,8 @@ function initializeApplication() {
     })
   );
   shellPreview.dataset.appShellInitialized = "true";
+
+  initializeSuccessfulLogin(document);
 
   appRoot.dataset.appInitialized = "true";
 }

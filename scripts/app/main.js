@@ -1,14 +1,16 @@
 /**
  * نقطه ورود برنامه نمایشی ISACO
- * داده نمونه کاربر و قالب مشترک از ماژول‌های مستقل تأمین می‌شوند.
+ * داده نمونه کاربر و صفحه پرسنل از ماژول‌های مستقل تأمین می‌شوند.
  */
 
-import { demoUser } from "../data/demo-user.js?v=1.16.0";
-import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.16.0";
-import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.16.0";
-import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.16.0";
-import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.16.0";
-import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.16.0";
+import { demoUser } from "../data/demo-user.js?v=1.17.0";
+import { demoStaffProfile } from "../data/demo-staff-profile.js?v=1.17.0";
+import { createAppShell } from "../layouts/app-shell/app-shell.js?v=1.17.0";
+import { createStaffProfilePage } from "../pages/staff-profile/staff-profile.js?v=1.17.0";
+import { initializePasswordVisibility } from "../modules/auth/password-visibility.js?v=1.17.0";
+import { initializeEmptyFieldValidation } from "../modules/auth/empty-field-validation.js?v=1.17.0";
+import { initializeDemoCredentialsValidation } from "../modules/auth/demo-credentials.js?v=1.17.0";
+import { initializeSuccessfulLogin } from "../modules/auth/successful-login.js?v=1.17.0";
 
 const APP_ROOT_ID = "app";
 const SHELL_PREVIEW_SELECTOR = "[data-app-shell-preview]";
@@ -33,10 +35,17 @@ function initializeApplication() {
   initializeDemoCredentialsValidation(document);
   initializeEmptyFieldValidation(document);
 
+  const staffProfilePage = createStaffProfilePage({
+    documentRef: document,
+    displayName: demoUser.displayName,
+    profile: demoStaffProfile
+  });
+
   shellPreview.replaceChildren(
     createAppShell({
       documentRef: document,
       displayName: demoUser.displayName,
+      pageContent: staffProfilePage,
       activeDestination: PREVIEW_ACTIVE_DESTINATION
     })
   );

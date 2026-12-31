@@ -1,10 +1,15 @@
 /**
  * صفحه ثبت ناهار و شام برای نسخه نمایشی ISACO
- * این مرحله ساختار هفتگی و سربرگ تاریخ‌ها را فراهم می‌کند؛ انتخاب وعده‌ها
- * و ثبت نمایشی در وظایف بعدی R7 اضافه می‌شوند.
+ * این مرحله ردیف‌های وعده و انتخاب انحصاری ناهار در هر روز را فراهم می‌کند.
  */
 
 const MEAL_KEYS = ["main", "bread", "diet", "dinner"];
+const LUNCH_MEALS = Object.freeze([
+  Object.freeze({ key: "main", category: "lunch", label: "ناهار - غذای اصلی" }),
+  Object.freeze({ key: "bread", category: "lunch", label: "ناهار - غذای نانی" }),
+  Object.freeze({ key: "diet", category: "lunch", label: "ناهار - غذای رژیمی" }),
+  Object.freeze({ key: "dinner", category: "dinner", label: "شام" })
+]);
 const PERSIAN_DAY_FORMATTER = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   weekday: "long",
   day: "numeric",
@@ -92,14 +97,63 @@ function validateMenuData(days) {
   }
 }
 
-function createMenuDayCard(documentRef, day) {
-  const article = createElement(
+function createMealRow(documentRef, day, meal) {
+  const row = createElement(documentRef, "div", "staff-lunch__meal-row");
+  row.dataset.mealRow = "true";
+  row.dataset.mealKey = meal.key;
+  row.dataset.mealCategory = meal.category;
+
+  const input = createElement(documentRef, "input", "staff-lunch__meal-checkbox");
+  input.type = "checkbox";
+  input.id = `staff-lunch-${day.id}-${meal.key}`;
+  input.dataset.mealSelect = "true";
+  input.dataset.mealDay = day.id;
+  input.dataset.mealKey = meal.key;
+  input.dataset.mealCategory = meal.category;
+
+  const label = createElement(documentRef, "label", "staff-lunch__meal-label");
+  label.htmlFor = input.id;
+
+  const copy = createElement(documentRef, "span", "staff-lunch__meal-copy");
+  const type = createElement(
     documentRef,
-    "article",
-    "staff-lunch__day"
+    "span",
+    "staff-lunch__meal-type",
+    meal.label
   );
+  const name = createElement(
+    documentRef,
+    "span",
+    "staff-lunch__meal-name",
+    day.meals[meal.key]
+  );
+  name.dataset.mealName = "true";
+  copy.append(type, name);
+  label.append(input, copy);
+  row.append(label);
+
+  if (meal.category === "dinner") {
+    const hintId = `staff-lunch-${day.id}-dinner-hint`;
+    const hint = createElement(
+      documentRef,
+      "span",
+      "staff-lunch__meal-hint",
+      "انتخاب شام در مرحله بعد فعال می‌شود."
+    );
+    hint.id = hintId;
+    input.disabled = true;
+    input.setAttribute("aria-describedby", hintId);
+    row.append(hint);
+  }
+
+  return row;
+}
+
+function createMenuDayCard(documentRef, day) {
+  const article = createElement(documentRef, "article", "staff-lunch__day");
   article.setAttribute("data-menu-day", day.id);
   article.setAttribute("data-menu-date", day.date);
+  article.setAttribute("data-selected-lunch", "");
 
   const header = createElement(
     documentRef,
@@ -114,19 +168,61 @@ function createMenuDayCard(documentRef, day) {
   );
   title.id = `staff-lunch-day-${day.id}`;
 
-  const placeholder = createElement(
-    documentRef,
-    "p",
-    "staff-lunch__day-placeholder",
-    "جزئیات گزینه‌های غذا در گام بعدی به این روز اضافه می‌شود."
-  );
-  placeholder.setAttribute("role", "note");
+  const meals = createElement(documentRef, "section", "staff-lunch__meals");
+  meals.setAttribute("aria-label", "انتخاب وعده‌های این روز");
+  meals.dataset.menuMeals = "true";
+
+  LUNCH_MEALS.forEach((meal) => {
+    meals.append(createMealRow(documentRef, day, meal));
+  });
 
   header.append(title);
-  article.append(header, placeholder);
+  article.append(header, meals);
   article.setAttribute("aria-labelledby", title.id);
 
   return article;
+}
+
+function initializeLunchSelection(daysList) {
+  const selectedLunchByDay = new Map();
+
+  daysList.addEventListener("change", (event) => {
+    const input = event.target;
+
+    if (
+      !input ||
+      input.tagName !== "INPUT" ||
+      input.dataset.mealSelect !== "true" ||
+      input.dataset.mealCategory !== "lunch" ||
+      input.disabled
+    ) {
+      return;
+    }
+
+    const dayId = input.dataset.mealDay;
+    const mealKey = input.dataset.mealKey;
+    const dayCard = input.closest("[data-menu-day]");
+
+    if (!dayCard || !dayId || !mealKey) {
+      return;
+    }
+
+    if (input.checked) {
+      selectedLunchByDay.set(dayId, mealKey);
+    } else if (selectedLunchByDay.get(dayId) === mealKey) {
+      selectedLunchByDay.delete(dayId);
+    }
+
+    const selectedMeal = selectedLunchByDay.get(dayId) ?? "";
+
+    dayCard
+      .querySelectorAll('[data-meal-select][data-meal-category="lunch"]')
+      .forEach((choice) => {
+        choice.checked = choice.dataset.mealKey === selectedMeal;
+      });
+
+    dayCard.setAttribute("data-selected-lunch", selectedMeal);
+  });
 }
 
 /**
@@ -142,11 +238,7 @@ export function createStaffLunchPage({
 
   validateMenuData(days);
 
-  const page = createElement(
-    documentRef,
-    "section",
-    "staff-lunch"
-  );
+  const page = createElement(documentRef, "section", "staff-lunch");
   page.setAttribute("data-page", "staff-lunch");
   page.setAttribute("aria-labelledby", "staff-lunch-title");
 
@@ -216,15 +308,12 @@ export function createStaffLunchPage({
   );
   daysSection.setAttribute("aria-label", "روزهای منوی هفتگی");
 
-  const daysList = createElement(
-    documentRef,
-    "div",
-    "staff-lunch__days"
-  );
+  const daysList = createElement(documentRef, "div", "staff-lunch__days");
   daysList.setAttribute("data-menu-days", "true");
   days.forEach((day) => {
     daysList.append(createMenuDayCard(documentRef, day));
   });
+  initializeLunchSelection(daysList);
 
   daysSection.append(daysList);
   page.append(header, range, notice, daysSection);

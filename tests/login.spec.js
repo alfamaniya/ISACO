@@ -93,6 +93,69 @@ test("نوار پنج‌گزینه‌ای در بالای صفحه ثابت می
   expect(errors, "خطای JavaScript نباید هنگام پیمایش رخ دهد.").toEqual([]);
 });
 
+test("کارت اطلاعات بانکی با چهار فیلد و مقادیر حساس پوشیده نمایش داده می‌شود", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  const banking = page.locator('[data-profile-section="banking"]');
+  await expect(banking).toBeVisible();
+  await expect(banking.locator("dt")).toHaveText([
+    "نام بانک",
+    "شماره حساب",
+    "شماره شبا",
+    "نام صاحب حساب"
+  ]);
+  await expect(banking.locator('[data-sensitive-field="true"]')).toHaveCount(2);
+  await expect(banking.locator("dd").nth(1)).toHaveText("••••••••••••۹۰۱۲");
+  await expect(banking.locator("dd").nth(2)).toHaveText(
+    "IR•• •••• •••• •••• •••• •••• ••00"
+  );
+
+  expect(errors, "خطای JavaScript نباید هنگام نمایش اطلاعات بانکی رخ دهد.")
+    .toEqual([]);
+});
+
+test("فیلدهای حساس فقط با اقدام کاربر آشکار و دوباره پوشیده می‌شوند", async ({ page }) => {
+  const errors = collectJavaScriptErrors(page);
+
+  await page.goto("/");
+  await page.locator("#login-username").fill("1");
+  await page.locator("#login-password").fill("1");
+  await submitLogin(page, "click");
+  await expectSuccessfulLogin(page);
+
+  await expect(page.locator('[data-sensitive-field="true"]')).toHaveCount(6);
+
+  const nationalCode = page
+    .locator('[data-profile-section="identity"] .staff-profile__detail')
+    .filter({ has: page.getByText("کد ملی", { exact: true }) });
+  const value = nationalCode.locator(".staff-profile__field-value");
+  const revealButton = nationalCode.getByRole("button", {
+    name: "نمایش کد ملی"
+  });
+
+  await expect(value).toHaveText("••••••۵۶۷۸");
+  await expect(revealButton).toHaveAttribute("aria-pressed", "false");
+
+  await revealButton.click();
+  await expect(value).toHaveText("۰۰۱۲۳۴۵۶۷۸");
+  await expect(
+    nationalCode.getByRole("button", { name: "پنهان‌سازی کد ملی" })
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await nationalCode.getByRole("button", { name: "پنهان‌سازی کد ملی" }).click();
+  await expect(value).toHaveText("••••••۵۶۷۸");
+  await expect(revealButton).toHaveAttribute("aria-pressed", "false");
+
+  expect(errors, "خطای JavaScript نباید هنگام آشکارسازی اطلاعات حساس رخ دهد.")
+    .toEqual([]);
+});
+
 const invalidCredentialScenarios = [
   { name: "نام کاربری نادرست", username: "2", password: "1" },
   { name: "رمز عبور نادرست", username: "1", password: "2" }

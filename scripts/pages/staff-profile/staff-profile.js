@@ -52,11 +52,45 @@ function validateFields(fields, sectionName) {
         typeof field.label !== "string" ||
         !field.label.trim() ||
         typeof field.value !== "string" ||
-        !field.value.trim()
+        !field.value.trim() ||
+        (field.sensitive === true &&
+          (typeof field.maskedValue !== "string" ||
+            !field.maskedValue.trim() ||
+            field.maskedValue.trim() === field.value.trim()))
     )
   ) {
     throw new TypeError(`اطلاعات نمونه بخش ${sectionName} کامل و معتبر نیست.`);
   }
+}
+
+function createSensitiveToggle(documentRef, field, valueElement) {
+  const button = createElement(
+    documentRef,
+    "button",
+    "staff-profile__sensitive-toggle",
+    "نمایش"
+  );
+  button.setAttribute("type", "button");
+  button.setAttribute("data-sensitive-toggle", "true");
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", `نمایش ${field.label.trim()}`);
+
+  button.addEventListener("click", () => {
+    const isRevealed = button.getAttribute("aria-pressed") === "true";
+    const nextRevealed = !isRevealed;
+
+    valueElement.textContent = nextRevealed
+      ? field.value.trim()
+      : field.maskedValue.trim();
+    button.setAttribute("aria-pressed", String(nextRevealed));
+    button.setAttribute(
+      "aria-label",
+      `${nextRevealed ? "پنهان‌سازی" : "نمایش"} ${field.label.trim()}`
+    );
+    button.textContent = nextRevealed ? "پنهان‌سازی" : "نمایش";
+  });
+
+  return button;
 }
 
 function createInfoSection(documentRef, { id, title, fields }) {
@@ -99,10 +133,18 @@ function createInfoSection(documentRef, { id, title, fields }) {
       documentRef,
       "dd",
       "staff-profile__field-value",
-      field.value.trim()
+      field.sensitive === true
+        ? field.maskedValue.trim()
+        : field.value.trim()
     );
 
     detail.append(label, value);
+
+    if (field.sensitive === true) {
+      detail.setAttribute("data-sensitive-field", "true");
+      detail.append(createSensitiveToggle(documentRef, field, value));
+    }
+
     details.append(detail);
   }
 
@@ -112,7 +154,7 @@ function createInfoSection(documentRef, { id, title, fields }) {
 
 /**
  * صفحه مشخصات پرسنل را با داده‌های ساختگی می‌سازد.
- * اطلاعات بانکی و حقوقی در وظایف بعدی اضافه می‌شوند.
+ * فیلدهای حساس در حالت اولیه پوشیده‌اند و فقط با اقدام مستقیم کاربر آشکار می‌شوند.
  */
 export function createStaffProfilePage({
   documentRef = document,
@@ -147,6 +189,7 @@ export function createStaffProfilePage({
   validateFields(profile.identity, "هویتی");
   validateFields(profile.employment, "استخدامی و سازمانی");
   validateFields(profile.contact, "تماس");
+  validateFields(profile.banking, "بانکی");
 
   const page = createElement(
     documentRef,
@@ -180,7 +223,7 @@ export function createStaffProfilePage({
       documentRef,
       "p",
       "staff-profile__description",
-      "اطلاعات نمونه هویتی، شغلی و راه‌های تماس در این صفحه نمایش داده می‌شود."
+      "اطلاعات نمونه هویتی، استخدامی، تماس و بانکی در این صفحه نمایش داده می‌شود."
     )
   );
 
@@ -254,29 +297,29 @@ export function createStaffProfilePage({
 
   summaryCard.append(avatar, identity, summaryFields);
 
-  const identitySection = createInfoSection(documentRef, {
-    id: "identity",
-    title: "اطلاعات هویتی",
-    fields: profile.identity
-  });
-  const employmentSection = createInfoSection(documentRef, {
-    id: "employment",
-    title: "اطلاعات استخدامی و سازمانی",
-    fields: profile.employment
-  });
-  const contactSection = createInfoSection(documentRef, {
-    id: "contact",
-    title: "اطلاعات تماس",
-    fields: profile.contact
-  });
+  const sections = [
+    createInfoSection(documentRef, {
+      id: "identity",
+      title: "اطلاعات هویتی",
+      fields: profile.identity
+    }),
+    createInfoSection(documentRef, {
+      id: "employment",
+      title: "اطلاعات استخدامی و سازمانی",
+      fields: profile.employment
+    }),
+    createInfoSection(documentRef, {
+      id: "contact",
+      title: "اطلاعات تماس",
+      fields: profile.contact
+    }),
+    createInfoSection(documentRef, {
+      id: "banking",
+      title: "اطلاعات بانکی",
+      fields: profile.banking
+    })
+  ];
 
-  page.append(
-    pageHeader,
-    demoNotice,
-    summaryCard,
-    identitySection,
-    employmentSection,
-    contactSection
-  );
+  page.append(pageHeader, demoNotice, summaryCard, ...sections);
   return page;
 }
